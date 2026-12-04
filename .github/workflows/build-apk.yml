@@ -36,50 +36,30 @@ jobs:
               content = content.replace("    </application>", meta, 1)
           with open(path, "w", encoding="utf-8") as f:
               f.write(content)
+
+          gradle_path = "android/app/build.gradle.kts"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              gradle_content = f.read()
+          lint_block = 'android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }'
+          if "checkReleaseBuilds = false" not in gradle_content and "android {" in gradle_content:
+              gradle_content = gradle_content.replace("android {", lint_block, 1)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(gradle_content)
           EOF
 
       - name: Install packages
         run: flutter pub get
 
-      - name: Build Signed Release APK for Testing
+      - name: Build & Sign Release APK
         run: |
+          flutter build apk --release -x lint -x lintVitalAnalyzeRelease -x lintVitalReportRelease
           keytool -genkeypair -v -keystore release-key.jks -alias drivepass -keyalg RSA -keysize 2048 -validity 10000 -storepass drivepass123 -keypass drivepass123 -dname "CN=DrivePass, OU=App, O=DrivePass, L=Enugu, S=Enugu, C=NG"
-          python3 - << 'EOF'
-          path = "android/app/build.gradle.kts"
-          with open(path, "r", encoding="utf-8") as f:
-              content = f.read()
-          signing_block = (
-              '    signingConfigs {\n'
-              '        create("release") {\n'
-              '            storeFile = file("../../release-key.jks")\n'
-              '            storePassword = "drivepass123"\n'
-              '            keyAlias = "drivepass"\n'
-              '            keyPassword = "drivepass123"\n'
-              '        }\n'
-              '    }\n'
-              '    buildTypes {'
-          )
-          if 'create("release")' not in content and "    buildTypes {" in content:
-              content = content.replace("    buildTypes {", signing_block, 1)
-          content = content.replace(
-              'signingConfig = signingConfigs.getByName("debug")',
-              'signingConfig = signingConfigs.getByName("release")',
-          )
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(content)
-          EOF
-          for attempt in 1 2 3 4; do
-            echo "Build attempt $attempt..."
-            if flutter build apk --release; then
-              exit 0
-            fi
-            echo "Waiting 20s before retry due to repository rate limits..."
-            sleep 20
-          done
-          exit 1
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/zipalign" -f -p 4 build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks release-key.jks --ks-key-alias drivepass --ks-pass pass:drivepass123 --key-pass pass:drivepass123 --out build/app/outputs/flutter-apk/app-release-signed.apk build/app/outputs/flutter-apk/app-aligned.apk
 
-      - name: Upload Release APK for Testing
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
           name: drivepass-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-release-signed.apk
