@@ -27,27 +27,51 @@ jobs:
       - name: Create Android Project & Inject Test AdMob ID
         run: |
           flutter create --platforms=android --org=com.drivepass.prep --project-name=drivepass .
-          python3 -c '
+          python3 - << 'EOF'
           path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r") as f:
+          with open(path, "r", encoding="utf-8") as f:
               content = f.read()
-          meta = """        <meta-data
-              android:name="com.google.android.gms.ads.APPLICATION_ID"
-              android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>"""
-          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
-              content = content.replace("    </application>", meta)
-          with open(path, "w") as f:
+          meta = '        <meta-data\n              android:name="com.google.android.gms.ads.APPLICATION_ID"\n              android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in content and "    </application>" in content:
+              content = content.replace("    </application>", meta, 1)
+          with open(path, "w", encoding="utf-8") as f:
               f.write(content)
-          '
+          EOF
 
       - name: Install packages
         run: flutter pub get
 
-      - name: Build Debug APK
-        run: flutter build apk --debug
+      - name: Build Signed Release APK for Testing
+        run: |
+          keytool -genkeypair -v -keystore release-key.jks -alias drivepass -keyalg RSA -keysize 2048 -validity 10000 -storepass drivepass123 -keypass drivepass123 -dname "CN=DrivePass, OU=App, O=DrivePass, L=Enugu, S=Enugu, C=NG"
+          python3 - << 'EOF'
+          path = "android/app/build.gradle.kts"
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+          signing_block = (
+              '    signingConfigs {\n'
+              '        create("release") {\n'
+              '            storeFile = file("../../release-key.jks")\n'
+              '            storePassword = "drivepass123"\n'
+              '            keyAlias = "drivepass"\n'
+              '            keyPassword = "drivepass123"\n'
+              '        }\n'
+              '    }\n'
+              '    buildTypes {'
+          )
+          if 'create("release")' not in content and "    buildTypes {" in content:
+              content = content.replace("    buildTypes {", signing_block, 1)
+          content = content.replace(
+              'signingConfig = signingConfigs.getByName("debug")',
+              'signingConfig = signingConfigs.getByName("release")',
+          )
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+          EOF
+          flutter build apk --release
 
-      - name: Upload APK for Testing
+      - name: Upload Release APK for Testing
         uses: actions/upload-artifact@v4
         with:
-          name: drivepass-test-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: drivepass-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
