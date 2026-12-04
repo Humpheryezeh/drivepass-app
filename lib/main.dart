@@ -103,7 +103,7 @@ class Question {
   final String region;
   final String category;
   final String question;
-  final List<String> options;
+  final List options;
   final int correctIndex;
   final String explanation;
 
@@ -117,15 +117,15 @@ class Question {
     required this.explanation,
   });
 
-  factory Question.fromJson(Map<String, dynamic> json) {
+  factory Question.fromJson(Map json) {
     return Question(
-      id: json['id'],
-      region: json['region'],
-      category: json['category'],
-      question: json['question'],
-      options: List<String>.from(json['options']),
-      correctIndex: json['correctIndex'],
-      explanation: json['explanation'],
+      id: json['id'].toString(),
+      region: json['region'].toString(),
+      category: json['category'].toString(),
+      question: json['question'].toString(),
+      options: List.from(json['options']),
+      correctIndex: json['correctIndex'] as int,
+      explanation: json['explanation'].toString(),
     );
   }
 }
@@ -146,8 +146,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedRegion = 'US';
-  List<Question> _allQuestions = [];
-  List<String> _missedIds = [];
+  List _allQuestions = [];
+  List _missedIds = [];
   int _bestScore = 0;
   int _streakDays = 1;
   BannerAd? _bannerAd;
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _initHome() async {
     final prefs = await SharedPreferences.getInstance();
     final rawJson = await rootBundle.loadString('assets/questions.json');
-    final List<dynamic> decoded = json.decode(rawJson);
+    final List decoded = json.decode(rawJson);
 
     final todayKey = _todayString();
     final lastOpenDay = prefs.getString('last_open_day');
@@ -226,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _openQuiz({
     required String modeTitle,
-    required List<Question> pool,
+    required List pool,
     required bool timed,
   }) async {
     if (pool.isEmpty) {
@@ -458,7 +458,7 @@ class _ModeCard extends StatelessWidget {
 class QuizScreen extends StatefulWidget {
   final String region;
   final String modeTitle;
-  final List<Question> questions;
+  final List questions;
   final bool timed;
 
   const QuizScreen({
@@ -479,7 +479,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int? _chosen;
   int _secondsLeft = 180;
   Timer? _timer;
-  final List> _log = [];
+  final List _log = [];
 
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
@@ -527,7 +527,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> _pickOption(int i) async {
     if (_chosen != null) return;
-    final q = widget.questions[_index];
+    final Question q = widget.questions[_index];
     final correct = i == q.correctIndex;
 
     final prefs = await SharedPreferences.getInstance();
@@ -595,7 +595,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final q = widget.questions[_index];
+    final Question q = widget.questions[_index];
     final mins = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
     final secs = (_secondsLeft % 60).toString().padLeft(2, '0');
 
@@ -639,7 +639,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 color: bg,
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  title: Text(q.options[i]),
+                  title: Text(q.options[i].toString()),
                   onTap: () => _pickOption(i),
                 ),
               );
@@ -666,7 +666,7 @@ class ResultsScreen extends StatefulWidget {
   final String modeTitle;
   final int score;
   final int total;
-  final List> log;
+  final List log;
   final RewardedAd? rewardedAd;
 
   const ResultsScreen({
