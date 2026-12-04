@@ -32,7 +32,7 @@ jobs:
           fi
 
           python3 - << 'EOF'
-          import glob, os
+          import glob
 
           for manifest in glob.glob("**/AndroidManifest.xml", recursive=True):
               if "/app/src/main/AndroidManifest.xml" in manifest or manifest.startswith("app/src/main/AndroidManifest.xml"):
@@ -66,33 +66,32 @@ jobs:
           EOF
 
           if [ -f "assets/icon.png" ]; then
-            python3 -m pip install --quiet pillow
-            python3 - << 'EOF'
-            import glob, os
-            from PIL import Image
+            python3 -m pip install --quiet pillow || true
+            python3 - << 'EOF' || echo "Icon generation skipped"
+          import glob, os
+          from PIL import Image
 
-            img = Image.open("assets/icon.png").convert("RGBA")
-            w, h = img.size
-            side = min(w, h)
-            left = (w - side) // 2
-            top = (h - side) // 2
-            sq = img.crop((left, top, left + side, top + side))
+          img = Image.open("assets/icon.png").convert("RGBA")
+          w, h = img.size
+          side = min(w, h)
+          left = (w - side) // 2
+          top = (h - side) // 2
+          sq = img.crop((left, top, left + side, top + side))
 
-            sizes = {
-                "mipmap-mdpi": 48,
-                "mipmap-hdpi": 72,
-                "mipmap-xhdpi": 96,
-                "mipmap-xxhdpi": 144,
-                "mipmap-xxxhdpi": 192,
-            }
-            for res_dir in glob.glob("**/app/src/main/res", recursive=True):
-                for folder, px in sizes.items():
-                    out_dir = os.path.join(res_dir, folder)
-                    os.makedirs(out_dir, exist_ok=True)
-                    resized = sq.resize((px, px), Image.Resampling.LANCZOS)
-                    resized.save(os.path.join(out_dir, "ic_launcher.png"))
-                    resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-            EOF
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for res_dir in glob.glob("**/app/src/main/res", recursive=True):
+              for folder, px in sizes.items():
+                  out_dir = os.path.join(res_dir, folder)
+                  os.makedirs(out_dir, exist_ok=True)
+                  sq.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher.png"))
+                  sq.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher_round.png"))
+          EOF
           fi
 
       - name: Get Dependencies
