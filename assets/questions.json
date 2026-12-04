@@ -1,0 +1,212 @@
+[
+  {
+    "id": "us_cdl_1",
+    "region": "US",
+    "category": "CDL General Knowledge",
+    "question": "When driving a commercial vehicle in heavy rain, by how much should you reduce your speed?",
+    "options": [
+      "By about one-third",
+      "By half",
+      "By 5 mph",
+      "Only when visibility drops below 50 feet"
+    ],
+    "correctIndex": 0,
+    "explanation": "On wet roads, reduce your speed by about one-third (for example, from 55 mph to about 35 mph) to maintain traction and prevent hydroplaning."
+  },
+  {
+    "id": "us_cdl_2",
+    "region": "US",
+    "category": "CDL Air Brakes",
+    "question": "At what air pressure range should the air compressor governor typically cut out?",
+    "options": [
+      "80 to 95 psi",
+      "100 to 110 psi",
+      "120 to 140 psi",
+      "150 to 175 psi"
+    ],
+    "correctIndex": 2,
+    "explanation": "The governor stops pumping air into the tanks at cut-out pressure—typically between 120 and 140 psi—while cut-in usually occurs around 100 psi."
+  },
+  {
+    "id": "us_cdl_3",
+    "region": "US",
+    "category": "CDL Combination Vehicles",
+    "question": "Which trailer tends to get 'whipped' hardest when a truck with doubles or triples swerves?",
+    "options": [
+      "The front trailer",
+      "The middle trailer in a triple",
+      "The rear (last) trailer",
+      "All trailers whip equally"
+    ],
+    "correctIndex": 2,
+    "explanation": "The last trailer is farthest from the tractor pivot point and experiences the widest side-to-side swing ('crack-the-whip' effect)."
+  },
+  {
+    "id": "us_cdl_4",
+    "region": "US",
+    "category": "CDL General Knowledge",
+    "question": "What is the most important reason to do a pre-trip inspection?",
+    "options": [
+      "To save fuel on highway trips",
+      "To find defects that could cause an accident or breakdown",
+      "To avoid weigh-station delays only",
+      "To reset the onboard trip computer"
+    ],
+    "correctIndex": 1,
+    "explanation": "Catching worn brakes, low tire pressure, or steering/lighting faults before you roll prevents roadside breakdowns and serious crashes."
+  },
+  {
+    "id": "us_cdl_5",
+    "region": "US",
+    "category": "CDL Air Brakes",
+    "question": "If your air brake low-pressure warning signal comes on while driving, what should you do?",
+    "options": [
+      "Keep driving to the next rest area",
+      "Pump the brake pedal rapidly to build pressure",
+      "Safely bring the vehicle to a stop as soon as possible",
+      "Release the parking brake to recharge tanks"
+    ],
+    "correctIndex": 2,
+    "explanation": "A low-pressure warning (typically at or below 60 psi) means air is escaping faster than it is being replaced—stop safely and check the system."
+  },
+  {
+    "id": "uk_th_1",
+    "region": "UK",
+    "category": "Stopping & Speed",
+    "question": "What is the typical overall stopping distance at 50 mph on a dry road?",
+    "options": [
+      "36 metres (118 feet)",
+      "53 metres (175 feet)",
+      "73 metres (240 feet)",
+      "96 metres (315 feet)"
+    ],
+    "correctIndex": 1,
+    "explanation": "At 50 mph, thinking distance is 15 metres and braking distance is 38 metres, giving a total stopping distance of 53 metres."
+  },
+  {
+    "id": "uk_th_2",
+    "region": "UK",
+    "category": "Road & Traffic Signs",
+    "question": "What does a circular sign with a blue background, red border, and one red diagonal line mean?",
+    "options": [
+      "No stopping at any time",
+      "No waiting during the stated times",
+      "Minimum speed limit",
+      "Entry prohibited for all vehicles"
+    ],
+    "correctIndex": 1,
+    "explanation": "A single diagonal red line means 'No waiting' (you may stop briefly to pick up or set down passengers unless restricted), whereas a cross means no stopping."
+  },
+  {
+    "id": "uk_th_3",
+    "region": "UK",
+    "category": "Alertness & Hazard Awareness",
+    "question": "When approaching a pedestrian crossing where people are waiting to cross, what should you do?",
+    "options": [
+      "Flash your headlights to wave them across",
+      "Slow down and be prepared to stop",
+      "Sound your horn to alert them",
+      "Accelerate past before they step off"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always slow down and get ready to stop when pedestrians are waiting at a zebra or pelican crossing—never flash lights to beckon them into traffic."
+  },
+  {
+    "id": "uk_th_4",
+    "region": "UK",
+    "category": "Motorway Rules",
+    "question": "On a UK motorway, what do overhead red flashing lights above a lane mean?",
+    "options": [
+      "The lane is for buses and taxis only",
+      "You must not drive in that lane",
+      "Speed limit is reduced to 40 mph",
+      "Emergency vehicles are approaching behind"
+    ],
+    "correctIndex": 1,
+    "explanation": "A red 'X' above a motorway lane means the lane is closed—you must move into an open lane safely and never drive under a red X."
+  },
+  {
+    "id": "uk_th_5",
+    "region": "UK",
+    "category": "Vulnerable Road Users",
+    "question": "Why should you leave extra room when overtaking cyclists in windy weather?",
+    "options": [
+      "Cyclists ride faster in crosswinds",
+      "Gusts can blow a cyclist sideways into your path",
+      "Cyclists do not use brakes in strong wind",
+      "Wind disables bicycle bell signals"
+    ],
+    "correctIndex": 1,
+    "explanation": "Strong gusts can push a cyclist unexpectedly across the road, so give them plenty of space and pass slowly."
+  },
+  {
+    "id": "ca_g1_1",
+    "region": "CA",
+    "category": "School Zones & Buses",
+    "question": "When approaching a stopped school bus with flashing red lights on an undivided road, what must you do?",
+    "options": [
+      "Slow to 20 km/h and pass with caution",
+      "Stop at least 20 metres away until lights stop flashing",
+      "Honk once before passing slowly",
+      "Stop only if you are traveling in the same direction"
+    ],
+    "correctIndex": 1,
+    "explanation": "On a road without a median divider, traffic in both directions must stop at least 20 metres from a school bus displaying flashing red lights."
+  },
+  {
+    "id": "ca_g1_2",
+    "region": "CA",
+    "category": "Traffic Lights & Signs",
+    "question": "What does a flashing green traffic light indicate at an intersection in Ontario?",
+    "options": [
+      "Pedestrian-activated signal ahead",
+      "You may turn left, go straight, or turn right while oncoming traffic is stopped",
+      "The traffic signal is malfunctioning",
+      "Prepare for a red light immediately"
+    ],
+    "correctIndex": 1,
+    "explanation": "A flashing green light means you have advanced green priority to turn left, go straight, or turn right while opposing traffic faces a red light."
+  },
+  {
+    "id": "ca_g1_3",
+    "region": "CA",
+    "category": "Right of Way",
+    "question": "When two vehicles arrive at an uncontrolled four-way stop at the same time, who has the right of way?",
+    "options": [
+      "The vehicle on the right",
+      "The vehicle on the left",
+      "The larger or heavier vehicle",
+      "The vehicle turning left"
+    ],
+    "correctIndex": 0,
+    "explanation": "At an intersection where vehicles arrive at roughly the same time, the driver on the right has the right of way."
+  },
+  {
+    "id": "ca_g1_4",
+    "region": "CA",
+    "category": "Safe Driving & Speed",
+    "question": "In slippery winter conditions, how should you adjust your following distance?",
+    "options": [
+      "Keep the normal 2-second gap",
+      "Increase your following distance well beyond normal",
+      "Follow closely to stay out of wind resistance",
+      "Use parking brakes instead of service brakes"
+    ],
+    "correctIndex": 1,
+    "explanation": "Stopping distances increase dramatically on snow, ice, or slush, so leave much more space between you and the vehicle ahead."
+  },
+  {
+    "id": "ca_g1_5",
+    "region": "CA",
+    "category": "Parking & Curves",
+    "question": "How close to a fire hydrant is parking generally prohibited?",
+    "options": [
+      "Within 1 metre",
+      "Within 3 metres",
+      "Within 10 metres",
+      "Within 15 metres"
+    ],
+    "correctIndex": 1,
+    "explanation": "Keep at least 3 metres clear of a fire hydrant so firefighters have unobstructed access in an emergency."
+  }
+]
