@@ -522,7 +522,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int? _chosen;
   int _secondsLeft = 180;
   Timer? _timer;
-  final List> _log = [];
+  final List<dynamic> _log = [];
 
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
@@ -710,7 +710,7 @@ class ResultsScreen extends StatefulWidget {
   final String modeTitle;
   final int score;
   final int total;
-  final List> log;
+  final List<dynamic> log;
   final RewardedAd? rewardedAd;
 
   const ResultsScreen({
