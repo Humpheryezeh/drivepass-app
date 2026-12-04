@@ -4,27 +4,27 @@
     "region": "US",
     "category": "CDL General Knowledge",
     "question": "When driving a commercial vehicle in heavy rain, by how much should you reduce your speed?",
-    "options": ["By about one-third", "By half", "By 5 mph", "Only when visibility drops below 50 feet"],
-    "correctIndex": 0,
-    "explanation": "FMCSA guidelines state you should reduce speed by about one-third on wet roads and by half or more on packed snow."
+    "options": ["By 5 mph", "By about one-third", "By half", "Only when visibility drops below 50 feet"],
+    "correctIndex": 1,
+    "explanation": "FMCSA guidance recommends cutting speed by about one-third on wet roads and by half or more on packed snow."
   },
   {
     "id": "us_2",
     "region": "US",
     "category": "CDL General Knowledge",
     "question": "What is the minimum tread depth required on front steering axle tires of a commercial motor vehicle?",
-    "options": ["4/32 inch", "2/32 inch", "6/32 inch", "1/32 inch"],
-    "correctIndex": 0,
-    "explanation": "Front steering tires must have at least 4/32 inch tread depth in every major groove; all other tires require 2/32 inch."
+    "options": ["2/32 inch", "1/32 inch", "4/32 inch", "6/32 inch"],
+    "correctIndex": 2,
+    "explanation": "Front steering tires require at least 4/32 inch tread depth in every major groove; all other tires require at least 2/32 inch."
   },
   {
     "id": "us_3",
     "region": "US",
     "category": "CDL General Knowledge",
     "question": "How far ahead should you look while driving a commercial vehicle on the highway?",
-    "options": ["12 to 15 seconds", "3 to 5 seconds", "20 to 25 seconds", "1 car length per 10 mph"],
-    "correctIndex": 0,
-    "explanation": "Looking 12 to 15 seconds ahead—about one-quarter mile at highway speed—gives time to spot hazards early."
+    "options": ["3 to 5 seconds", "1 car length per 10 mph", "20 to 25 seconds", "12 to 15 seconds"],
+    "correctIndex": 3,
+    "explanation": "Scanning 12 to 15 seconds ahead—roughly a quarter mile at highway speed—gives you time to spot hazards and plan lane adjustments early."
   },
   {
     "id": "us_4",
@@ -33,375 +33,510 @@
     "question": "If you are driving a 40-foot vehicle at 50 mph, how many seconds of following distance should you maintain in good conditions?",
     "options": ["5 seconds", "2 seconds", "3 seconds", "8 seconds"],
     "correctIndex": 0,
-    "explanation": "Allow at least 1 second for each 10 feet of vehicle length (4 seconds at 40 ft), plus 1 extra second when traveling over 40 mph."
+    "explanation": "Keep at least 1 second per 10 feet of vehicle length (4 seconds for 40 feet), plus 1 extra second when traveling above 40 mph."
   },
   {
     "id": "us_5",
     "region": "US",
     "category": "CDL General Knowledge",
     "question": "Where should warning triangles be placed when stopped on a divided highway or one-way road?",
-    "options": ["10 feet, 100 feet, and 200 feet behind the vehicle", "100 feet ahead and 100 feet behind", "50 feet, 150 feet, and 300 feet behind", "20 feet and 100 feet behind"],
-    "correctIndex": 0,
-    "explanation": "On a one-way or divided highway, place triangles at 10 feet, 100 feet, and 200 feet toward approaching traffic."
+    "options": ["100 feet ahead and 100 feet behind", "10 feet, 100 feet, and 200 feet behind the vehicle", "50 feet, 150 feet, and 300 feet behind", "20 feet and 100 feet behind"],
+    "correctIndex": 1,
+    "explanation": "On a one-way or divided highway, place reflective triangles at 10 feet, 100 feet, and 200 feet facing oncoming traffic."
   },
   {
     "id": "us_6",
     "region": "US",
-    "category": "CDL Air Brakes",
-    "question": "At what air pressure range must the low air pressure warning signal activate before the brakes fail?",
-    "options": ["55 to 75 psi", "20 to 40 psi", "85 to 100 psi", "100 to 125 psi"],
-    "correctIndex": 0,
-    "explanation": "The low air pressure warning device (light or buzzer) must come on before tank pressure drops below 55–75 psi."
+    "category": "CDL General Knowledge",
+    "question": "What does 'hazard perception' or scanning mirrors every few seconds help you catch?",
+    "options": ["Speed trap cameras", "Tailgaters, blind-spot traffic, and tire/cargo issues early", "GPS rerouting alerts", "Engine oil temperature changes"],
+    "correctIndex": 1,
+    "explanation": "Checking mirrors regularly every 5 to 8 seconds lets you track traffic closing from behind and spot smoke, leaning cargo, or flat tires early."
   },
   {
     "id": "us_7",
     "region": "US",
-    "category": "CDL Air Brakes",
-    "question": "At what pressure range do spring brakes automatically apply on most commercial vehicles?",
-    "options": ["20 to 45 psi", "60 to 80 psi", "85 to 100 psi", "10 to 15 psi"],
-    "correctIndex": 0,
-    "explanation": "When air pressure drops to between 20 and 45 psi, air pressure can no longer hold back the powerful springs and the spring brakes engage."
+    "category": "CDL General Knowledge",
+    "question": "What is the safest way to handle a steep downgrade in a heavy commercial vehicle?",
+    "options": ["Shift to neutral to save fuel", "Select a lower gear before starting down and use controlled braking", "Ride the service brakes continuously from top to bottom", "Turn off the engine to cool the brakes"],
+    "correctIndex": 1,
+    "explanation": "Choose a safe low gear before descending so engine compression helps hold speed, and apply firm 'snub' braking rather than riding the pedal."
   },
   {
     "id": "us_8",
     "region": "US",
     "category": "CDL Air Brakes",
-    "question": "What is the maximum allowable air leakage rate per minute for a single vehicle with the engine off and service brakes applied?",
-    "options": ["3 psi in one minute", "1 psi in one minute", "6 psi in one minute", "10 psi in one minute"],
-    "correctIndex": 0,
-    "explanation": "With the engine off and brakes fully applied, air loss should not exceed 3 psi in one minute for single vehicles (4 psi for combinations)."
+    "question": "At what air pressure range must the low air pressure warning signal activate before the brakes fail?",
+    "options": ["20 to 40 psi", "85 to 100 psi", "55 to 75 psi", "100 to 125 psi"],
+    "correctIndex": 2,
+    "explanation": "The low air warning light or buzzer must trigger before tank pressure drops below 55 to 75 psi."
   },
   {
     "id": "us_9",
     "region": "US",
     "category": "CDL Air Brakes",
-    "question": "Why should you drain air tanks at the end of each working day?",
-    "options": ["To remove water and compressor oil that can freeze or damage valves", "To reset the governor cut-out pressure", "To release spring brake tension overnight", "To cool down the brake drums"],
-    "correctIndex": 0,
-    "explanation": "Compressed air contains water and oil that collect in tanks; if not drained, water can freeze in cold weather and cause brake failure."
+    "question": "At what pressure range do spring brakes automatically apply on most commercial vehicles?",
+    "options": ["60 to 80 psi", "20 to 45 psi", "85 to 100 psi", "10 to 15 psi"],
+    "correctIndex": 1,
+    "explanation": "When tank pressure falls into the 20 to 45 psi range, air pressure can no longer hold back the heavy springs and spring brakes engage."
   },
   {
     "id": "us_10",
     "region": "US",
     "category": "CDL Air Brakes",
-    "question": "What does the air compressor governor control?",
-    "options": ["When the air compressor pumps air into the storage tanks", "How fast the service brakes release", "The slack adjuster pushrod travel", "The tractor protection valve"],
-    "correctIndex": 0,
-    "explanation": "The governor cuts in around 100 psi and cuts out around 125 psi to regulate air tank pressure."
+    "question": "What is the maximum allowable air leakage rate per minute for a single vehicle with the engine off and service brakes applied?",
+    "options": ["1 psi in one minute", "6 psi in one minute", "10 psi in one minute", "3 psi in one minute"],
+    "correctIndex": 3,
+    "explanation": "After initial pressure drop, air loss with service brakes applied should not exceed 3 psi in one minute for a single vehicle."
   },
   {
     "id": "us_11",
     "region": "US",
-    "category": "Combination Vehicles",
-    "question": "Which part of a tractor-trailer combination is most likely to swing out during a sharp turn?",
-    "options": ["The rear of the trailer (off-tracking)", "The front bumper of the tractor", "The fifth wheel kingpin", "The landing gear"],
-    "correctIndex": 0,
-    "explanation": "Rear wheels follow a tighter path than front wheels (off-tracking), and trailers with rear overhang can also swing outward."
+    "category": "CDL Air Brakes",
+    "question": "Why should you drain air tanks at the end of each working day?",
+    "options": ["To reset the governor cut-out pressure", "To remove water and compressor oil that can freeze or damage valves", "To release spring brake tension overnight", "To cool down the brake drums"],
+    "correctIndex": 1,
+    "explanation": "Water and oil condense inside air tanks; draining them daily prevents valve corrosion and stops moisture from freezing in cold weather."
   },
   {
     "id": "us_12",
     "region": "US",
-    "category": "Combination Vehicles",
-    "question": "What color are the emergency and service air lines on a standard combination vehicle?",
-    "options": ["Red for emergency, blue for service", "Blue for emergency, red for service", "Yellow for emergency, green for service", "Black for both lines"],
-    "correctIndex": 0,
-    "explanation": "Standardized glad-hand colors are red for the emergency (supply) line and blue for the service (control) line."
+    "category": "CDL Air Brakes",
+    "question": "What does the air compressor governor control?",
+    "options": ["How fast the service brakes release", "The slack adjuster pushrod travel", "When the air compressor pumps air into the storage tanks", "The tractor protection valve"],
+    "correctIndex": 2,
+    "explanation": "The governor controls when pumping starts (cut-in, typically ~100 psi) and stops (cut-out, typically ~125 psi)."
   },
   {
     "id": "us_13",
     "region": "US",
-    "category": "Combination Vehicles",
-    "question": "After coupling a tractor to a semi-trailer, how should you test that the kingpin is locked into the fifth wheel jaws?",
-    "options": ["Pull the tractor gently forward against the locked trailer brakes", "Drive 25 mph and slam the brakes", "Lower the landing gear to the ground", "Disconnect the red air line"],
-    "correctIndex": 0,
-    "explanation": "Perform a tug test by gently pulling forward in low gear while the trailer brakes are locked, then visually inspect the jaws around the kingpin."
+    "category": "CDL Air Brakes",
+    "question": "What is 'brake fade' on a long downhill grade?",
+    "options": ["When air tanks over-pressurize past 150 psi", "Loss of stopping power when brakes overheat from excessive use", "When ABS pulses on dry asphalt", "When the parking brake valve sticks open"],
+    "correctIndex": 1,
+    "explanation": "Overheated brake drums and linings expand and lose friction, causing severe brake fade if you rely too heavily on service brakes."
   },
   {
     "id": "us_14",
     "region": "US",
-    "category": "Combination Vehicles",
-    "question": "When backing a trailer under good visibility, which direction is safest to turn?",
-    "options": ["Toward the driver's side (sight-side backing)", "Toward the passenger side (blind-side backing)", "Straight back without mirrors", "With the trailer supply valve pulled out"],
-    "correctIndex": 0,
-    "explanation": "Always back toward the driver's side when possible so you can see the rear of the trailer directly out your window and left mirror."
+    "category": "CDL Air Brakes",
+    "question": "What does an Anti-Lock Braking System (ABS) do during hard braking?",
+    "options": ["Eliminates the need for safe following distance", "Prevents wheel lockup so you keep steering control and shorter stopping distances on slick surfaces", "Replaces the need to check slack adjusters", "Disables spring brakes automatically"],
+    "correctIndex": 1,
+    "explanation": "ABS modulates brake pressure at each wheel to prevent skidding and lockup while preserving steering control."
   },
   {
     "id": "us_15",
     "region": "US",
     "category": "Combination Vehicles",
+    "question": "Which part of a tractor-trailer combination is most likely to swing out during a sharp turn?",
+    "options": ["The front bumper of the tractor", "The fifth wheel kingpin", "The rear of the trailer (off-tracking / tail swing)", "The landing gear"],
+    "correctIndex": 2,
+    "explanation": "Trailer rear wheels track inward (off-tracking), while rear overhang on long trailers can swing outward during tight turns."
+  },
+  {
+    "id": "us_16",
+    "region": "US",
+    "category": "Combination Vehicles",
+    "question": "What color are the emergency and service air lines on a standard combination vehicle?",
+    "options": ["Blue for emergency, red for service", "Red for emergency, blue for service", "Yellow for emergency, green for service", "Black for both lines"],
+    "correctIndex": 1,
+    "explanation": "Standard glad-hand color coding uses red for the emergency (supply) line and blue for the service (control) line."
+  },
+  {
+    "id": "us_17",
+    "region": "US",
+    "category": "Combination Vehicles",
+    "question": "After coupling a tractor to a semi-trailer, how should you test that the kingpin is locked into the fifth wheel jaws?",
+    "options": ["Drive 25 mph and slam the brakes", "Lower the landing gear to the ground", "Disconnect the red air line", "Pull the tractor gently forward against the locked trailer brakes"],
+    "correctIndex": 3,
+    "explanation": "Pull gently forward against locked trailer brakes (tug test) and visually verify the fifth wheel jaws are closed around the kingpin shank."
+  },
+  {
+    "id": "us_18",
+    "region": "US",
+    "category": "Combination Vehicles",
+    "question": "When backing a trailer under good visibility, which direction is safest to turn?",
+    "options": ["Toward the passenger side (blind-side backing)", "Straight back without mirrors", "Toward the driver's side (sight-side backing)", "With the trailer supply valve pulled out"],
+    "correctIndex": 2,
+    "explanation": "Sight-side backing (toward the driver's side) gives you direct visibility of the trailer tail and clear mirror angles."
+  },
+  {
+    "id": "us_19",
+    "region": "US",
+    "category": "Combination Vehicles",
     "question": "What happens if the emergency air line loses pressure while driving a combination vehicle?",
-    "options": ["The trailer emergency spring brakes apply automatically", "Only the tractor front brakes work", "The trailer wheels free-wheel without braking", "The governor increases pressure to 150 psi"],
+    "options": ["Only the tractor front brakes work", "The trailer wheels free-wheel without braking", "The trailer emergency spring brakes apply automatically", "The governor increases pressure to 150 psi"],
+    "correctIndex": 2,
+    "explanation": "Loss of air in the emergency line closes the tractor protection valve and triggers automatic trailer spring-brake application."
+  },
+  {
+    "id": "us_20",
+    "region": "US",
+    "category": "Combination Vehicles",
+    "question": "What is 'trailer jackknifing'?",
+    "options": ["When the tractor and trailer fold toward each other like a pocket knife", "When a trailer tire blows out on a straight road", "When fifth wheel grease dries out", "When landing gear cranks get stuck"],
     "correctIndex": 0,
-    "explanation": "Loss of air in the red emergency line causes the tractor protection valve to close and the trailer spring brakes to lock immediately."
+    "explanation": "Trailer jackknifing happens when trailer drive/wheel lockup causes the trailer to swing around against the tractor."
   },
   {
     "id": "uk_1",
     "region": "UK",
     "category": "Stopping & Safety",
     "question": "What is the typical overall stopping distance at 70 mph on a dry road according to the Highway Code?",
-    "options": ["96 metres (315 feet)", "53 metres (175 feet)", "73 metres (240 feet)", "120 metres (395 feet)"],
-    "correctIndex": 0,
-    "explanation": "At 70 mph, thinking distance is 21 metres and braking distance is 75 metres, giving a total stopping distance of 96 metres (315 feet)."
+    "options": ["53 metres (175 feet)", "73 metres (240 feet)", "96 metres (315 feet)", "120 metres (395 feet)"],
+    "correctIndex": 2,
+    "explanation": "At 70 mph, typical thinking distance is 21m plus 75m braking distance, equalling 96 metres (315 feet)."
   },
   {
     "id": "uk_2",
     "region": "UK",
     "category": "Stopping & Safety",
     "question": "How much can stopping distances increase in icy conditions?",
-    "options": ["Up to ten times", "Twice as far", "Three times as far", "By 25 percent"],
-    "correctIndex": 0,
-    "explanation": "In icy or snowy conditions, stopping distances can be up to 10 times greater than on dry roads."
+    "options": ["Twice as far", "Three times as far", "By 25 percent", "Up to ten times"],
+    "correctIndex": 3,
+    "explanation": "Ice can increase stopping distances up to 10 times compared with dry road conditions."
   },
   {
     "id": "uk_3",
     "region": "UK",
     "category": "Stopping & Safety",
     "question": "What is the minimum legal tread depth for car tyres across the central three-quarters of the breadth?",
-    "options": ["1.6 mm", "1.0 mm", "2.5 mm", "3.0 mm"],
-    "correctIndex": 0,
-    "explanation": "UK law requires at least 1.6 mm of tread depth across the central three-quarters of the tyre and around the entire circumference."
+    "options": ["1.0 mm", "1.6 mm", "2.5 mm", "3.0 mm"],
+    "correctIndex": 1,
+    "explanation": "UK law requires at least 1.6 mm of tread across the central three-quarters of the tyre width all the way around."
   },
   {
     "id": "uk_4",
     "region": "UK",
     "category": "Stopping & Safety",
     "question": "You are following a large lorry on a wet road. Spray makes it hard to see. What should you do?",
-    "options": ["Drop back until you can see better", "Move closer into its slipstream", "Flash your headlights repeatedly", "Overtake immediately on the left"],
-    "correctIndex": 0,
-    "explanation": "Dropping back out of the spray improves forward visibility and increases your safety margin on wet surfaces."
+    "options": ["Move closer into its slipstream", "Flash your headlights repeatedly", "Drop back until you can see better", "Overtake immediately on the left"],
+    "correctIndex": 2,
+    "explanation": "Increasing your following gap gets you out of heavy spray and gives you clearer sightlines and stopping time."
   },
   {
     "id": "uk_5",
     "region": "UK",
     "category": "Stopping & Safety",
     "question": "What is the national speed limit for a car on a single carriageway road unless signs show otherwise?",
-    "options": ["60 mph", "70 mph", "50 mph", "40 mph"],
-    "correctIndex": 0,
-    "explanation": "The national speed limit for cars and motorcycles is 60 mph on single carriageways and 70 mph on dual carriageways and motorways."
+    "options": ["70 mph", "50 mph", "60 mph", "40 mph"],
+    "correctIndex": 2,
+    "explanation": "Unless a lower limit is signed, the national speed limit for cars is 60 mph on single carriageways and 70 mph on dual carriageways and motorways."
   },
   {
     "id": "uk_6",
     "region": "UK",
-    "category": "Road & Traffic Signs",
-    "question": "What shape are UK traffic signs that give orders (mandatory instructions)?",
-    "options": ["Circular", "Triangular", "Rectangular", "Octagonal"],
-    "correctIndex": 0,
-    "explanation": "Circular signs give orders: red circles mostly prohibit actions, while blue circles mostly give positive instructions."
+    "category": "Stopping & Safety",
+    "question": "When should you use dipped headlights rather than full beam in fog or falling snow?",
+    "options": ["Never—fog lights are only for night time", "Use dipped headlights so light doesn't reflect back off fog or snow", "Use full beam for maximum reach", "Turn all lights off to avoid glare"],
+    "correctIndex": 1,
+    "explanation": "Full beam reflects off fog or snow droplets back into your eyes; dipped headlights (and fog lights when visibility drops below 100m) work better."
   },
   {
     "id": "uk_7",
     "region": "UK",
-    "category": "Road & Traffic Signs",
-    "question": "What does a circular sign with a red border and a white background showing no symbol mean?",
-    "options": ["No vehicles", "National speed limit applies", "Clearway—no stopping", "End of restriction"],
-    "correctIndex": 0,
-    "explanation": "A blank white circle with a red border prohibits all vehicles (except cycles being pushed)."
+    "category": "Stopping & Safety",
+    "question": "What is the two-second rule used for?",
+    "options": ["Checking tyre pressure", "Maintaining a safe following gap behind the vehicle ahead on dry roads", "Yielding at pedestrian crossings", "Timing indicator flashes"],
+    "correctIndex": 1,
+    "explanation": "Pick a fixed landmark and count two seconds after the vehicle ahead passes it—double that gap in wet weather."
   },
   {
     "id": "uk_8",
     "region": "UK",
     "category": "Road & Traffic Signs",
-    "question": "What does a triangular sign with a red border indicate?",
-    "options": ["A warning of a hazard ahead", "A mandatory speed limit", "Tourist information", "A motorway exit"],
-    "correctIndex": 0,
-    "explanation": "Warning signs in the UK are triangular with a red border, alerting drivers to hazards ahead."
+    "question": "What shape are UK traffic signs that give orders (mandatory instructions)?",
+    "options": ["Triangular", "Rectangular", "Circular", "Octagonal"],
+    "correctIndex": 2,
+    "explanation": "Circular signs give orders: red circles usually prohibit movements, while blue circles usually give positive instructions."
   },
   {
     "id": "uk_9",
     "region": "UK",
     "category": "Road & Traffic Signs",
-    "question": "What do red flashing lights at a level crossing mean?",
-    "options": ["You must stop behind the white line and wait", "Slow down and cross if no train is visible", "Only heavy goods vehicles must stop", "Proceed with caution at 10 mph"],
-    "correctIndex": 0,
-    "explanation": "Flashing red lights at a level crossing mean a train is approaching—you must stop behind the stop line immediately."
+    "question": "What does a circular sign with a red border and a white background showing no symbol mean?",
+    "options": ["National speed limit applies", "Clearway—no stopping", "No vehicles", "End of restriction"],
+    "correctIndex": 2,
+    "explanation": "A blank white circle bordered in red means no vehicles are permitted."
   },
   {
     "id": "uk_10",
     "region": "UK",
     "category": "Road & Traffic Signs",
-    "question": "What colour are the reflective studs (cat's eyes) between the hard shoulder and the left-hand lane of a motorway?",
-    "options": ["Red", "Amber", "White", "Green"],
-    "correctIndex": 0,
-    "explanation": "Red studs mark the left edge of the carriageway, white mark lane dividers, amber mark the central reservation, and green mark slip roads."
+    "question": "What does a triangular sign with a red border indicate?",
+    "options": ["A mandatory speed limit", "Tourist information", "A warning of a hazard ahead", "A motorway exit"],
+    "correctIndex": 2,
+    "explanation": "Red-bordered triangles are warning signs that alert drivers to hazards ahead."
   },
   {
     "id": "uk_11",
     "region": "UK",
-    "category": "Motorway Rules",
-    "question": "Which lane should you normally use on a three-lane motorway when there is no traffic ahead?",
-    "options": ["The left-hand lane", "The middle lane", "The right-hand lane", "Any lane at 70 mph"],
-    "correctIndex": 0,
-    "explanation": "Always keep to the left-hand lane unless overtaking; middle and right lanes are for overtaking slower traffic."
+    "category": "Road & Traffic Signs",
+    "question": "What do red flashing lights at a level crossing mean?",
+    "options": ["Slow down and cross if no train is visible", "Only heavy goods vehicles must stop", "You must stop behind the white line and wait", "Proceed with caution at 10 mph"],
+    "correctIndex": 2,
+    "explanation": "Flashing red lights mean a train is coming—stop before the stop line and remain stopped until the lights go out."
   },
   {
     "id": "uk_12",
     "region": "UK",
-    "category": "Motorway Rules",
-    "question": "What should you do if your vehicle breaks down on a motorway and you can reach the hard shoulder?",
-    "options": ["Pull onto the hard shoulder, exit via the left door, and wait behind the barrier", "Stay inside the car with hazard lights on", "Place a warning triangle 10 metres behind your car", "Walk along the carriageway to the next exit"],
-    "correctIndex": 0,
-    "explanation": "Leave the vehicle from the left-hand side away from traffic, wait well behind the safety barrier, and never use a warning triangle on a motorway."
+    "category": "Road & Traffic Signs",
+    "question": "What colour are the reflective studs (cat's eyes) between the hard shoulder and the left-hand lane of a motorway?",
+    "options": ["Amber", "White", "Green", "Red"],
+    "correctIndex": 3,
+    "explanation": "Red studs mark the left boundary next to the hard shoulder, white marks lane lines, amber marks the central reservation, and green marks slip roads."
   },
   {
     "id": "uk_13",
     "region": "UK",
-    "category": "Motorway Rules",
-    "question": "When may you use the right-hand lane of a three-lane motorway if you are towing a trailer?",
-    "options": ["Only when directed by police or signs due to lane closures", "Whenever overtaking a lorry", "When traffic is moving below 50 mph", "At any time during off-peak hours"],
-    "correctIndex": 0,
-    "explanation": "Vehicles towing trailers are prohibited from using the outside (right-hand) lane of a motorway with three or more lanes unless directed by signs/police."
+    "category": "Road & Traffic Signs",
+    "question": "What do double white lines where the line nearest to you is solid mean?",
+    "options": ["You may cross to overtake slow cyclists", "You must not cross or straddle them unless safe to pass a stationary vehicle/hazard as permitted", "Parking is allowed for 20 minutes", "Bus lane operating hours"],
+    "correctIndex": 1,
+    "explanation": "If the solid line is closer to you, you must not cross it to overtake other moving vehicles."
   },
   {
     "id": "uk_14",
     "region": "UK",
-    "category": "Motorway Rules",
-    "question": "What do amber flashing lights on a motorway matrix sign warn you about?",
-    "options": ["A hazard ahead—slow down and be prepared to change lane or stop", "The motorway ahead is closed to all traffic", "Roadworks have ended", "You may exceed 70 mph safely"],
-    "correctIndex": 0,
-    "explanation": "Flashing amber signals warn of hazards such as queues, fog, or an incident ahead; reduce speed immediately."
+    "category": "Road & Traffic Signs",
+    "question": "What does a green traffic light mean when approaching a junction?",
+    "options": ["Go straight through regardless of pedestrians", "You may go if the way is clear—still watch for road users crossing", "Speed up to beat amber", "Stop and wait for a green arrow"],
+    "correctIndex": 1,
+    "explanation": "Green means proceed only if your exit and path are clear; always watch for turning traffic and crossing pedestrians."
   },
   {
     "id": "uk_15",
     "region": "UK",
     "category": "Motorway Rules",
+    "question": "Which lane should you normally use on a three-lane motorway when there is no traffic ahead?",
+    "options": ["The middle lane", "The right-hand lane", "The left-hand lane", "Any lane at 70 mph"],
+    "correctIndex": 2,
+    "explanation": "Keep in the left-hand lane unless overtaking slower traffic, then return to the left lane."
+  },
+  {
+    "id": "uk_16",
+    "region": "UK",
+    "category": "Motorway Rules",
+    "question": "What should you do if your vehicle breaks down on a motorway and you can reach the hard shoulder?",
+    "options": ["Stay inside the car with hazard lights on", "Place a warning triangle 10 metres behind your car", "Pull onto the hard shoulder, exit via the left door, and wait behind the barrier", "Walk along the carriageway to the next exit"],
+    "correctIndex": 2,
+    "explanation": "Get onto the hard shoulder, exit from the passenger/left side away from traffic, wait behind the barrier, and never place a warning triangle on a motorway."
+  },
+  {
+    "id": "uk_17",
+    "region": "UK",
+    "category": "Motorway Rules",
+    "question": "When may you use the right-hand lane of a three-lane motorway if you are towing a trailer?",
+    "options": ["Whenever overtaking a lorry", "When traffic is moving below 50 mph", "Only when directed by police or signs due to lane closures", "At any time during off-peak hours"],
+    "correctIndex": 2,
+    "explanation": "Vehicles towing trailers cannot use the right-hand lane of a motorway with three or more lanes unless directed by signs or police."
+  },
+  {
+    "id": "uk_18",
+    "region": "UK",
+    "category": "Motorway Rules",
+    "question": "What do amber flashing lights on a motorway matrix sign warn you about?",
+    "options": ["The motorway ahead is closed to all traffic", "Roadworks have ended", "A hazard ahead—slow down and be prepared to change lane or stop", "You may exceed 70 mph safely"],
+    "correctIndex": 2,
+    "explanation": "Flashing amber signals warn of hazards ahead such as queues, incidents, or weather—reduce speed right away."
+  },
+  {
+    "id": "uk_19",
+    "region": "UK",
+    "category": "Motorway Rules",
     "question": "Who is NOT allowed to use a motorway in the UK?",
-    "options": ["Cyclists, pedestrians, and motorcycles under 50 cc", "Newly qualified drivers", "Cars with automatic transmission", "Vans under 3.5 tonnes"],
-    "correctIndex": 0,
-    "explanation": "Pedestrians, cyclists, horse riders, slow-moving vehicles, and motorcycles under 50 cc are banned from motorways."
+    "options": ["Newly qualified drivers", "Cars with automatic transmission", "Cyclists, pedestrians, and motorcycles under 50 cc", "Vans under 3.5 tonnes"],
+    "correctIndex": 2,
+    "explanation": "Pedestrians, cyclists, horse riders, agricultural vehicles, and learner/low-power motorcycles under 50 cc are prohibited from motorways."
+  },
+  {
+    "id": "uk_20",
+    "region": "UK",
+    "category": "Motorway Rules",
+    "question": "What should you do when joining a motorway from a slip road?",
+    "options": ["Stop at the end of the slip road and wait for a gap", "Match your speed to traffic in the left lane and merge smoothly when safe", "Move straight to the middle lane", "Use hazard lights while merging"],
+    "correctIndex": 1,
+    "explanation": "Use the slip road to match motorway speed, check mirrors and blind spots, and merge smoothly into a safe gap."
   },
   {
     "id": "ca_1",
     "region": "CA",
     "category": "Right-of-Way",
     "question": "When two vehicles arrive at an uncontrolled four-way stop at the exact same time, who has the right-of-way?",
-    "options": ["The vehicle on the right", "The vehicle on the left", "The larger vehicle", "The vehicle turning left"],
-    "correctIndex": 0,
-    "explanation": "At a four-way stop, if two vehicles arrive simultaneously, the driver on the left must yield to the driver on the right."
+    "options": ["The vehicle on the left", "The larger vehicle", "The vehicle on the right", "The vehicle turning left"],
+    "correctIndex": 2,
+    "explanation": "At a four-way stop, if two drivers arrive at the same time, the driver on the left yields to the driver on the right."
   },
   {
     "id": "ca_2",
     "region": "CA",
     "category": "Right-of-Way",
     "question": "What must you do when approaching a stopped school bus with its upper red lights flashing on an undivided highway?",
-    "options": ["Stop at least 20 metres away in either direction until the lights stop flashing", "Slow to 20 km/h and pass carefully", "Stop only if traveling behind the bus", "Honk to alert children before passing"],
-    "correctIndex": 0,
-    "explanation": "In Ontario and across Canada, drivers in both directions on an undivided road must stop at least 20 metres (65 feet) from a school bus with flashing red lights."
+    "options": ["Slow to 20 km/h and pass carefully", "Stop only if traveling behind the bus", "Stop at least 20 metres away in either direction until the lights stop flashing", "Honk to alert children before passing"],
+    "correctIndex": 2,
+    "explanation": "On an undivided road, traffic in both directions must stop at least 20 metres from a school bus flashing red lights until it moves or lights stop."
   },
   {
     "id": "ca_3",
     "region": "CA",
     "category": "Right-of-Way",
     "question": "When an emergency vehicle with flashing lights and siren approaches from either direction, what must you do?",
-    "options": ["Pull as close as safely possible to the right curb and stop", "Speed up to clear the intersection", "Stop immediately in your current lane", "Move into the left passing lane"],
-    "correctIndex": 0,
-    "explanation": "You must immediately pull to the right edge of the roadway clear of any intersection and come to a complete stop until it passes."
+    "options": ["Speed up to clear the intersection", "Stop immediately in your current lane", "Pull as close as safely possible to the right curb and stop", "Move into the left passing lane"],
+    "correctIndex": 2,
+    "explanation": "Pull to the right side of the road (away from intersections) and stop completely until the emergency vehicle passes."
   },
   {
     "id": "ca_4",
     "region": "CA",
     "category": "Right-of-Way",
     "question": "Before making a left turn at an intersection with a green light, who must you yield to?",
-    "options": ["Oncoming traffic and pedestrians in the crosswalk", "Only vehicles turning right", "Traffic behind you", "No one—green gives full priority"],
-    "correctIndex": 0,
-    "explanation": "Left-turning drivers must yield to all oncoming traffic close enough to be a hazard and to pedestrians crossing legally."
+    "options": ["Only vehicles turning right", "Traffic behind you", "Oncoming traffic and pedestrians in the crosswalk", "No one—green gives full priority"],
+    "correctIndex": 2,
+    "explanation": "When turning left, you must yield to approaching oncoming vehicles and pedestrians crossing with the light."
   },
   {
     "id": "ca_5",
     "region": "CA",
     "category": "Right-of-Way",
     "question": "When entering a roundabout, which traffic has the right-of-way?",
-    "options": ["Traffic already circulating inside the roundabout", "Vehicles entering from the right", "Vehicles entering from a main highway", "Whichever vehicle is moving faster"],
-    "correctIndex": 0,
-    "explanation": "Always yield to traffic already inside the roundabout and wait for a safe gap before entering counterclockwise."
+    "options": ["Vehicles entering from the right", "Vehicles entering from a main highway", "Traffic already circulating inside the roundabout", "Whichever vehicle is moving faster"],
+    "correctIndex": 2,
+    "explanation": "Yield to vehicles already circulating inside the roundabout and enter safely moving counterclockwise."
   },
   {
     "id": "ca_6",
     "region": "CA",
-    "category": "Signs & Signals",
-    "question": "What does a flashing green traffic light in Ontario mean?",
-    "options": ["You may go straight, turn left, or turn right—oncoming traffic faces a red light", "The light is about to turn red immediately", "Pedestrians have exclusive right-of-way", "Treat the intersection as a four-way stop"],
-    "correctIndex": 0,
-    "explanation": "A flashing green light indicates an advanced/protected green phase allowing protected left turns as well as straight and right movements."
+    "category": "Right-of-Way",
+    "question": "What must you do at a pedestrian crossover or school crossing where a crossing guard or pedestrian is present?",
+    "options": ["Weave around pedestrians if they are in another lane", "Stop and wait until the roadway is completely clear of pedestrians/crossing guard", "Sound your horn to cross first", "Slow to 30 km/h without stopping"],
+    "correctIndex": 1,
+    "explanation": "Stop before the crossing and do not proceed until pedestrians and any crossing guard have completely cleared the roadway."
   },
   {
     "id": "ca_7",
     "region": "CA",
     "category": "Signs & Signals",
-    "question": "What does a solid yellow line on your side of the centre line mean?",
-    "options": ["Passing is unsafe and prohibited", "Passing is permitted at any time", "Two-way left turn lane", "Highway shoulder edge"],
-    "correctIndex": 0,
-    "explanation": "A solid yellow line next to your lane means you must not cross it to pass another vehicle."
+    "question": "What does a flashing green traffic light in Ontario mean?",
+    "options": ["The light is about to turn red immediately", "Pedestrians have exclusive right-of-way", "You may go straight, turn left, or turn right—oncoming traffic faces a red light", "Treat the intersection as a four-way stop"],
+    "correctIndex": 2,
+    "explanation": "A flashing green light in Ontario indicates a protected/advanced green phase allowing straight, left, and right movements while oncoming traffic is stopped."
   },
   {
     "id": "ca_8",
     "region": "CA",
     "category": "Signs & Signals",
-    "question": "What does a diamond-shaped sign with a white diamond symbol on a lane indicate?",
-    "options": ["Reserved lane for specific vehicles such as buses, HOVs, or bicycles", "Two-way traffic ahead", "No stopping at any time", "Construction detour route"],
-    "correctIndex": 0,
-    "explanation": "A white diamond indicates a reserved lane restricted to high-occupancy vehicles (HOV), buses, or bicycles as posted."
+    "question": "What does a solid yellow line on your side of the centre line mean?",
+    "options": ["Passing is permitted at any time", "Two-way left turn lane", "Passing is unsafe and prohibited", "Highway shoulder edge"],
+    "correctIndex": 2,
+    "explanation": "A solid yellow line on your side means passing is prohibited from your lane."
   },
   {
     "id": "ca_9",
     "region": "CA",
     "category": "Signs & Signals",
-    "question": "What must you do at a flashing red traffic signal?",
-    "options": ["Come to a complete stop and proceed only when safe", "Slow down and yield without stopping", "Wait for the light to turn solid green", "Proceed at 30 km/h"],
-    "correctIndex": 0,
-    "explanation": "A flashing red signal carries the exact same legal requirement as a stop sign: come to a full stop before entering."
+    "question": "What does a diamond-shaped sign with a white diamond symbol on a lane indicate?",
+    "options": ["Two-way traffic ahead", "No stopping at any time", "Reserved lane for specific vehicles such as buses, HOVs, or bicycles", "Construction detour route"],
+    "correctIndex": 2,
+    "explanation": "A white diamond marks a reserved lane for high-occupancy vehicles, buses, or bikes as signed."
   },
   {
     "id": "ca_10",
     "region": "CA",
     "category": "Signs & Signals",
-    "question": "Unless posted otherwise, what is the maximum speed limit inside a city, town, or village in Ontario?",
-    "options": ["50 km/h", "60 km/h", "40 km/h", "70 km/h"],
-    "correctIndex": 0,
-    "explanation": "The default urban speed limit in Ontario municipalities is 50 km/h unless signs indicate otherwise."
+    "question": "What must you do at a flashing red traffic signal?",
+    "options": ["Slow down and yield without stopping", "Wait for the light to turn solid green", "Come to a complete stop and proceed only when safe", "Proceed at 30 km/h"],
+    "correctIndex": 2,
+    "explanation": "Treat a flashing red light just like a stop sign: come to a full stop and go only when safe."
   },
   {
     "id": "ca_11",
     "region": "CA",
-    "category": "Demerit Points & Safety",
-    "question": "What is the legal blood alcohol concentration (BAC) limit for a G1 or G2 novice driver in Ontario?",
-    "options": ["Zero (0.00%)", "0.05%", "0.08%", "0.02%"],
-    "correctIndex": 0,
-    "explanation": "All G1, G2, and drivers aged 21 and under must maintain a strict zero blood alcohol and zero drug level."
+    "category": "Signs & Signals",
+    "question": "Unless posted otherwise, what is the maximum speed limit inside a city, town, or village in Ontario?",
+    "options": ["60 km/h", "40 km/h", "50 km/h", "70 km/h"],
+    "correctIndex": 2,
+    "explanation": "The default speed limit in cities, towns, and villages is 50 km/h unless posted otherwise."
   },
   {
     "id": "ca_12",
     "region": "CA",
-    "category": "Demerit Points & Safety",
-    "question": "At how many demerit points is a G1 or G2 novice driver's licence suspended for 30 days?",
-    "options": ["9 or more demerit points", "15 demerit points", "6 demerit points", "3 demerit points"],
-    "correctIndex": 0,
-    "explanation": "Novice G1/G2 drivers receive a 30-day suspension upon accumulating 9 or more demerit points (full G licence suspension occurs at 15 points)."
+    "category": "Signs & Signals",
+    "question": "What does a yellow traffic light mean when approaching an intersection?",
+    "options": ["Accelerate to clear the intersection before red", "The light is about to turn red—stop if safe to do so", "Yield to vehicles on your left", "Flashing green will follow"],
+    "correctIndex": 1,
+    "explanation": "Yellow warns that the signal is changing to red; stop safely before the line unless too close to stop without risk."
   },
   {
     "id": "ca_13",
     "region": "CA",
-    "category": "Demerit Points & Safety",
-    "question": "Between what hours is a G1 driver prohibited from driving?",
-    "options": ["Midnight to 5:00 a.m.", "10:00 p.m. to 6:00 a.m.", "11:00 p.m. to 5:00 a.m.", "1:00 a.m. to 6:00 a.m."],
-    "correctIndex": 0,
-    "explanation": "G1 licence holders cannot drive between midnight and 5:00 a.m., and must always be accompanied by a fully licensed driver with at least 4 years' experience."
+    "category": "Signs & Signals",
+    "question": "What shape is a school zone / school crossing sign?",
+    "options": ["Circular", "Pentagonal (five-sided house/school shape)", "Square", "Triangular pointing down"],
+    "correctIndex": 1,
+    "explanation": "Five-sided pentagonal signs warn of school zones and school crossings ahead."
   },
   {
     "id": "ca_14",
     "region": "CA",
     "category": "Demerit Points & Safety",
-    "question": "How many demerit points are added to your record for failing to stop for a stopped school bus?",
-    "options": ["6 demerit points", "3 demerit points", "2 demerit points", "4 demerit points"],
-    "correctIndex": 0,
-    "explanation": "Failing to stop for a school bus carries 6 demerit points and heavy fines on a first offence."
+    "question": "What is the legal blood alcohol concentration (BAC) limit for a G1 or G2 novice driver in Ontario?",
+    "options": ["0.05%", "0.08%", "Zero (0.00%)", "0.02%"],
+    "correctIndex": 2,
+    "explanation": "G1, G2, and drivers aged 21 and under must maintain a strict zero blood alcohol (0.00%) limit."
   },
   {
     "id": "ca_15",
     "region": "CA",
     "category": "Demerit Points & Safety",
+    "question": "At how many demerit points is a G1 or G2 novice driver's licence suspended for 30 days?",
+    "options": ["15 demerit points", "6 demerit points", "9 or more demerit points", "3 demerit points"],
+    "correctIndex": 2,
+    "explanation": "Novice G1/G2 drivers face a 30-day licence suspension at 9 or more demerit points."
+  },
+  {
+    "id": "ca_16",
+    "region": "CA",
+    "category": "Demerit Points & Safety",
+    "question": "Between what hours is a G1 driver prohibited from driving?",
+    "options": ["10:00 p.m. to 6:00 a.m.", "11:00 p.m. to 5:00 a.m.", "Midnight to 5:00 a.m.", "1:00 a.m. to 6:00 a.m."],
+    "correctIndex": 2,
+    "explanation": "G1 drivers cannot drive between midnight and 5:00 a.m. and must be accompanied by a qualified fully licensed driver."
+  },
+  {
+    "id": "ca_17",
+    "region": "CA",
+    "category": "Demerit Points & Safety",
+    "question": "How many demerit points are added to your record for failing to stop for a stopped school bus?",
+    "options": ["3 demerit points", "2 demerit points", "6 demerit points", "4 demerit points"],
+    "correctIndex": 2,
+    "explanation": "Failing to stop for a stopped school bus carries 6 demerit points upon conviction."
+  },
+  {
+    "id": "ca_18",
+    "region": "CA",
+    "category": "Demerit Points & Safety",
     "question": "What minimum following distance should you maintain behind the vehicle ahead under ideal conditions?",
-    "options": ["At least 2 seconds", "1 second", "Half a car length", "5 metres"],
-    "correctIndex": 0,
-    "explanation": "Use the two-second rule in ideal weather, and increase to 4 or more seconds in rain, snow, or poor visibility."
+    "options": ["1 second", "Half a car length", "At least 2 seconds", "5 metres"],
+    "correctIndex": 2,
+    "explanation": "Maintain at least a 2-second following distance in ideal conditions, and increase it in bad weather or heavy traffic."
+  },
+  {
+    "id": "ca_19",
+    "region": "CA",
+    "category": "Demerit Points & Safety",
+    "question": "When is a G1 driver allowed to drive on high-speed '400-series' highways or expressways with speed limits over 80 km/h in Ontario?",
+    "options": ["Anytime with a passenger over 18", "Only when accompanied by a licensed driving instructor", "Never—G1 drivers are not permitted on 400-series/high-speed highways", "After holding G1 for 30 days"],
+    "correctIndex": 1,
+    "explanation": "G1 drivers are prohibited from driving on 400-series highways and high-speed expressways unless accompanied by a licensed driving instructor."
+  },
+  {
+    "id": "ca_20",
+    "region": "CA",
+    "category": "Demerit Points & Safety",
+    "question": "What should you do if your vehicle starts to skid on a slippery road?",
+    "options": ["Brake hard and lock the wheels", "Steer smoothly in the direction you want the front of the car to go and ease off the accelerator/brakes", "Shift into reverse", "Yank the parking brake"],
+    "correctIndex": 1,
+    "explanation": "Avoid sudden braking, ease off the pedals, and steer smoothly toward your intended path until traction returns."
   }
 ]
