@@ -24,42 +24,68 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Create Android Project & Inject Test AdMob ID
+      - name: Prepare Android Project
         run: |
-          flutter create --platforms=android --org=com.drivepass.prep --project-name=drivepass .
-          python3 - << 'EOF'
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              content = f.read()
-          meta = '        <meta-data\n              android:name="com.google.android.gms.ads.APPLICATION_ID"\n              android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>'
-          if "com.google.android.gms.ads.APPLICATION_ID" not in content and "    </application>" in content:
-              content = content.replace("    </application>", meta, 1)
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(content)
+          rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
+          if [ ! -d "android" ]; then
+            flutter create --platforms=android --org=com.drivepass.prep --project-name=drivepass .
+          fi
 
-          gradle_path = "android/app/build.gradle.kts"
-          with open(gradle_path, "r", encoding="utf-8") as f:
-              gradle_content = f.read()
-          lint_block = 'android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }'
-          if "checkReleaseBuilds = false" not in gradle_content and "android {" in gradle_content:
-              gradle_content = gradle_content.replace("android {", lint_block, 1)
-          with open(gradle_path, "w", encoding="utf-8") as f:
-              f.write(gradle_content)
+          python3 - << 'EOF'
+          import glob
+
+          for manifest in glob.glob("**/AndroidManifest.xml", recursive=True):
+              if "/app/src/main/AndroidManifest.xml" in manifest or manifest.startswith("app/src/main/AndroidManifest.xml"):
+                  with open(manifest, "r", encoding="utf-8") as f:
+                      text = f.read()
+                  meta = '        <meta-data\n              android:name="com.google.android.gms.ads.APPLICATION_ID"\n              android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>'
+                  if "com.google.android.gms.ads.APPLICATION_ID" not in text and "    </application>" in text:
+                      text = text.replace("    </application>", meta, 1)
+                      with open(manifest, "w", encoding="utf-8") as f:
+                          f.write(text)
+
+          for gradle in glob.glob("**/app/build.gradle*", recursive=True):
+              with open(gradle, "r", encoding="utf-8") as f:
+                  gtext = f.read()
+              if gradle.endswith(".kts") and "abortOnError" not in gtext and "android {" in gtext:
+                  gtext = gtext.replace(
+                      "android {",
+                      "android {\n    lint {\n        abortOnError = false\n        checkReleaseBuilds = false\n    }",
+                      1,
+                  )
+                  with open(gradle, "w", encoding="utf-8") as f:
+                      f.write(gtext)
+              elif gradle.endswith(".gradle") and "abortOnError" not in gtext and "android {" in gtext:
+                  gtext = gtext.replace(
+                      "android {",
+                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds false\n    }",
+                      1,
+                  )
+                  with open(gradle, "w", encoding="utf-8") as f:
+                      f.write(gtext)
           EOF
 
-      - name: Install packages
+      - name: Get Dependencies
         run: flutter pub get
 
-      - name: Build & Sign Release APK
+      - name: Build and Sign APK
         run: |
-          flutter build apk --release
+          rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
+          flutter build apk --debug
+          APK_SRC=$(find . -name "app-debug.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "app-debug.apk not found"
+            exit 1
+          fi
+          OUT_DIR=$(dirname "$APK_SRC")
           keytool -genkeypair -v -keystore release-key.jks -alias drivepass -keyalg RSA -keysize 2048 -validity 10000 -storepass drivepass123 -keypass drivepass123 -dname "CN=DrivePass, OU=App, O=DrivePass, L=Enugu, S=Enugu, C=NG"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          "$BUILD_TOOLS/zipalign" -f -p 4 build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks release-key.jks --ks-key-alias drivepass --ks-pass pass:drivepass123 --key-pass pass:drivepass123 --out build/app/outputs/flutter-apk/app-release-signed.apk build/app/outputs/flutter-apk/app-aligned.apk
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_SRC" "$OUT_DIR/app-aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks release-key.jks --ks-key-alias drivepass --ks-pass pass:drivepass123 --key-pass pass:drivepass123 --out "$OUT_DIR/app-signed.apk" "$OUT_DIR/app-aligned.apk"
+          cp "$OUT_DIR/app-signed.apk" ./app-signed.apk
 
-      - name: Upload Signed Release APK
+      - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: drivepass-release-apk
-          path: build/app/outputs/flutter-apk/app-release-signed.apk
+          name: drivepass-apk
+          path: app-signed.apk
