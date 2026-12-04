@@ -9,9 +9,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await MobileAds.instance.initialize();
-  } catch (_) {
-    // Ignore AdMob init errors on startup so the app still launches
-  }
+  } catch (_) {}
   runApp(const DrivePassApp());
 }
 
@@ -166,7 +164,6 @@ class _HomeScreenState extends State<HomeScreen> {
   BannerAd? _bannerAd;
   bool _isBannerLoaded = false;
 
-  // Official Google AdMob Test Banner Unit ID
   static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
 
   @override
@@ -221,9 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _streakDays = streak;
         });
       }
-    } catch (_) {
-      // Keep safe defaults if loading fails
-    }
+    } catch (_) {}
   }
 
   String _todayString() {
@@ -532,7 +527,6 @@ class _QuizScreenState extends State<QuizScreen> {
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
 
-  // Official Google AdMob Test Unit IDs
   static const String _testInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
   static const String _testRewardedId = 'ca-app-pub-3940256099942544/5224354917';
 
