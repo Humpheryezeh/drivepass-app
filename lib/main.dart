@@ -7,7 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await MobileAds.instance.initialize();
+  try {
+    await MobileAds.instance.initialize();
+  } catch (_) {
+    // Ignore AdMob init errors on startup so the app still launches
+  }
   runApp(const DrivePassApp());
 }
 
@@ -28,20 +32,28 @@ class _DrivePassAppState extends State<DrivePassApp> {
   }
 
   Future<void> _loadTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final isDark = prefs.getBool('dark_mode') ?? false;
-    setState(() {
-      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final isDark = prefs.getBool('dark_mode') ?? false;
+      if (mounted) {
+        setState(() {
+          _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+        });
+      }
+    } catch (_) {}
   }
 
   Future<void> _toggleTheme() async {
-    final prefs = await SharedPreferences.getInstance();
-    final nextDark = _themeMode != ThemeMode.dark;
-    await prefs.setBool('dark_mode', nextDark);
-    setState(() {
-      _themeMode = nextDark ? ThemeMode.dark : ThemeMode.light;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final nextDark = _themeMode != ThemeMode.dark;
+      await prefs.setBool('dark_mode', nextDark);
+      if (mounted) {
+        setState(() {
+          _themeMode = nextDark ? ThemeMode.dark : ThemeMode.light;
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -103,7 +115,7 @@ class Question {
   final String region;
   final String category;
   final String question;
-  final List options;
+  final List<String> options;
   final int correctIndex;
   final String explanation;
 
@@ -117,15 +129,16 @@ class Question {
     required this.explanation,
   });
 
-  factory Question.fromJson(Map json) {
+  factory Question.fromJson(Map<String, dynamic> json) {
+    final rawOptions = json['options'] as List? ?? const [];
     return Question(
-      id: json['id'].toString(),
-      region: json['region'].toString(),
-      category: json['category'].toString(),
-      question: json['question'].toString(),
-      options: List.from(json['options']),
-      correctIndex: json['correctIndex'] as int,
-      explanation: json['explanation'].toString(),
+      id: (json['id'] ?? '').toString(),
+      region: (json['region'] ?? 'US').toString(),
+      category: (json['category'] ?? 'General').toString(),
+      question: (json['question'] ?? '').toString(),
+      options: rawOptions.map((e) => e.toString()).toList(),
+      correctIndex: (json['correctIndex'] as num?)?.toInt() ?? 0,
+      explanation: (json['explanation'] ?? '').toString(),
     );
   }
 }
@@ -146,8 +159,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedRegion = 'US';
-  List _allQuestions = [];
-  List _missedIds = [];
+  List<Question> _allQuestions = [];
+  List<String> _missedIds = [];
   int _bestScore = 0;
   int _streakDays = 1;
   BannerAd? _bannerAd;
@@ -164,31 +177,53 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _initHome() async {
-    final prefs = await SharedPreferences.getInstance();
-    final rawJson = await rootBundle.loadString('assets/questions.json');
-    final List decoded = json.decode(rawJson);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final rawJson = await rootBundle.loadString('assets/questions.json');
+      final dynamic decoded = json.decode(rawJson);
 
-    final todayKey = _todayString();
-    final lastOpenDay = prefs.getString('last_open_day');
-    int streak = prefs.getInt('streak_days') ?? 1;
+      final List<Question> parsedQuestions = [];
+      if (decoded is List) {
+        for (final item in decoded) {
+          if (item is Map<String, dynamic>) {
+            parsedQuestions.add(Question.fromJson(item));
+          } else if (item is Map) {
+            parsedQuestions.add(
+              Question.fromJson(Map<String, dynamic>.from(item)),
+            );
+          }
+        }
+      }
 
-    if (lastOpenDay == null) {
-      streak = 1;
-    } else if (lastOpenDay != todayKey) {
-      final yesterdayKey = _yesterdayString();
-      streak = (lastOpenDay == yesterdayKey) ? streak + 1 : 1;
+      final todayKey = _todayString();
+      final lastOpenDay = prefs.getString('last_open_day');
+      int streak = prefs.getInt('streak_days') ?? 1;
+
+      if (lastOpenDay == null) {
+        streak = 1;
+      } else if (lastOpenDay != todayKey) {
+        final yesterdayKey = _yesterdayString();
+        streak = (lastOpenDay == yesterdayKey) ? streak + 1 : 1;
+      }
+      await prefs.setString('last_open_day', todayKey);
+      await prefs.setInt('streak_days', streak);
+
+      final savedRegion = prefs.getString('selected_region') ?? 'US';
+      final validRegion =
+          ['US', 'UK', 'CA'].contains(savedRegion) ? savedRegion : 'US';
+
+      if (mounted) {
+        setState(() {
+          _allQuestions = parsedQuestions;
+          _selectedRegion = validRegion;
+          _bestScore = prefs.getInt('best_score_$validRegion') ?? 0;
+          _missedIds = prefs.getStringList('missed_ids') ?? [];
+          _streakDays = streak;
+        });
+      }
+    } catch (_) {
+      // Keep safe defaults if loading fails
     }
-    await prefs.setString('last_open_day', todayKey);
-    await prefs.setInt('streak_days', streak);
-
-    final region = prefs.getString('selected_region') ?? 'US';
-    setState(() {
-      _allQuestions = decoded.map((e) => Question.fromJson(e)).toList();
-      _selectedRegion = region;
-      _bestScore = prefs.getInt('best_score_$region') ?? 0;
-      _missedIds = prefs.getStringList('missed_ids') ?? [];
-      _streakDays = streak;
-    });
   }
 
   String _todayString() {
@@ -202,31 +237,43 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _loadBannerAd() {
-    _bannerAd = BannerAd(
-      adUnitId: _testBannerId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (_) {
-          if (mounted) setState(() => _isBannerLoaded = true);
-        },
-        onAdFailedToLoad: (ad, _) => ad.dispose(),
-      ),
-    )..load();
+    try {
+      _bannerAd = BannerAd(
+        adUnitId: _testBannerId,
+        size: AdSize.banner,
+        request: const AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (_) {
+            if (mounted) setState(() => _isBannerLoaded = true);
+          },
+          onAdFailedToLoad: (ad, _) {
+            ad.dispose();
+            if (mounted) {
+              setState(() {
+                _bannerAd = null;
+                _isBannerLoaded = false;
+              });
+            }
+          },
+        ),
+      )..load();
+    } catch (_) {}
   }
 
   Future<void> _selectRegion(String region) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('selected_region', region);
-    setState(() {
-      _selectedRegion = region;
-      _bestScore = prefs.getInt('best_score_$region') ?? 0;
-    });
+    if (mounted) {
+      setState(() {
+        _selectedRegion = region;
+        _bestScore = prefs.getInt('best_score_$region') ?? 0;
+      });
+    }
   }
 
   Future<void> _openQuiz({
     required String modeTitle,
-    required List pool,
+    required List<Question> pool,
     required bool timed,
   }) async {
     if (pool.isEmpty) {
@@ -264,10 +311,11 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList();
 
     final regionLabel = {
-      'US': 'US CDL & Permit',
-      'UK': 'UK DVSA Theory',
-      'CA': 'Canada G1 Knowledge',
-    }[_selectedRegion]!;
+          'US': 'US CDL & Permit',
+          'UK': 'UK DVSA Theory',
+          'CA': 'Canada G1 Knowledge',
+        }[_selectedRegion] ??
+        'US CDL & Permit';
 
     return Scaffold(
       appBar: AppBar(
@@ -458,7 +506,7 @@ class _ModeCard extends StatelessWidget {
 class QuizScreen extends StatefulWidget {
   final String region;
   final String modeTitle;
-  final List questions;
+  final List<Question> questions;
   final bool timed;
 
   const QuizScreen({
@@ -479,7 +527,7 @@ class _QuizScreenState extends State<QuizScreen> {
   int? _chosen;
   int _secondsLeft = 180;
   Timer? _timer;
-  final List _log = [];
+  final List> _log = [];
 
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
@@ -539,11 +587,13 @@ class _QuizScreenState extends State<QuizScreen> {
     }
     await prefs.setStringList('missed_ids', missed);
 
-    setState(() {
-      _chosen = i;
-      if (correct) _score++;
-      _log.add({'q': q, 'picked': i, 'correct': correct});
-    });
+    if (mounted) {
+      setState(() {
+        _chosen = i;
+        if (correct) _score++;
+        _log.add({'q': q, 'picked': i, 'correct': correct});
+      });
+    }
   }
 
   Future<void> _next() async {
@@ -639,7 +689,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 color: bg,
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  title: Text(q.options[i].toString()),
+                  title: Text(q.options[i]),
                   onTap: () => _pickOption(i),
                 ),
               );
@@ -666,7 +716,7 @@ class ResultsScreen extends StatefulWidget {
   final String modeTitle;
   final int score;
   final int total;
-  final List log;
+  final List> log;
   final RewardedAd? rewardedAd;
 
   const ResultsScreen({
@@ -748,8 +798,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
           const SizedBox(height: 14),
           ...widget.log.map((item) {
-            final Question q = item['q'];
-            final bool ok = item['correct'];
+            final Question q = item['q'] as Question;
+            final bool ok = item['correct'] as bool;
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               child: Padding(
