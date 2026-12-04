@@ -52,7 +52,7 @@ jobs:
 
       - name: Build & Sign Release APK
         run: |
-          flutter build apk --release -x lint -x lintVitalAnalyzeRelease -x lintVitalReportRelease
+          flutter build apk --release
           keytool -genkeypair -v -keystore release-key.jks -alias drivepass -keyalg RSA -keysize 2048 -validity 10000 -storepass drivepass123 -keypass drivepass123 -dname "CN=DrivePass, OU=App, O=DrivePass, L=Enugu, S=Enugu, C=NG"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -f -p 4 build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/app-aligned.apk
