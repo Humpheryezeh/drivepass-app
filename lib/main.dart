@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -139,6 +140,23 @@ class Question {
       explanation: (json['explanation'] ?? '').toString(),
     );
   }
+
+  Question shuffled(Random rng) {
+    if (options.isEmpty) return this;
+    final safeCorrect = correctIndex.clamp(0, options.length - 1);
+    final correctText = options[safeCorrect];
+    final nextOptions = List<String>.from(options)..shuffle(rng);
+    final nextCorrect = nextOptions.indexOf(correctText);
+    return Question(
+      id: id,
+      region: region,
+      category: category,
+      question: question,
+      options: nextOptions,
+      correctIndex: nextCorrect < 0 ? 0 : nextCorrect,
+      explanation: explanation,
+    );
+  }
 }
 
 class HomeScreen extends StatefulWidget {
@@ -163,11 +181,13 @@ class _HomeScreenState extends State<HomeScreen> {
   int _bestScore = 0;
   int _streakDays = 1;
   int _todayAnswered = 0;
+  String? _blitzCompletedDay;
   DateTime? _examDate;
   BannerAd? _bannerAd;
   bool _isBannerLoaded = false;
 
   static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
+  static const String _privacyPolicyUrl = 'https://drivepass.app/privacy';
 
   @override
   void initState() {
@@ -223,6 +243,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       final examMillis = prefs.getInt('exam_date_$validRegion');
       final answeredToday = prefs.getInt('answered_$todayKey') ?? 0;
+      final blitzDay = prefs.getString('blitz_day_$validRegion');
 
       if (mounted) {
         setState(() {
@@ -233,6 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _streakDays = streak;
           _srsData = decodedSrs;
           _todayAnswered = answeredToday;
+          _blitzCompletedDay = blitzDay;
           _examDate = examMillis != null
               ? DateTime.fromMillisecondsSinceEpoch(examMillis)
               : null;
@@ -279,10 +301,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('selected_region', region);
     final examMillis = prefs.getInt('exam_date_$region');
+    final blitzDay = prefs.getString('blitz_day_$region');
     if (mounted) {
       setState(() {
         _selectedRegion = region;
         _bestScore = prefs.getInt('best_score_$region') ?? 0;
+        _blitzCompletedDay = blitzDay;
         _examDate = examMillis != null
             ? DateTime.fromMillisecondsSinceEpoch(examMillis)
             : null;
@@ -326,10 +350,16 @@ class _HomeScreenState extends State<HomeScreen> {
     return (entry['level'] as num?)?.toInt() ?? 0;
   }
 
+  int _passThresholdPct(String region) {
+    if (region == 'UK') return 86;
+    return 80;
+  }
+
   Future<void> _openQuiz({
     required String modeTitle,
     required List<Question> pool,
     required bool timed,
+    bool isBlitz = false,
   }) async {
     if (pool.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -339,18 +369,102 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       return;
     }
+
+    final rng = Random();
+    final prepared = pool.map((q) => q.shuffled(rng)).toList()..shuffle(rng);
+
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => QuizScreen(
           region: _selectedRegion,
           modeTitle: modeTitle,
-          questions: pool,
+          questions: prepared,
           timed: timed,
+          passThresholdPct: _passThresholdPct(_selectedRegion),
+          isBlitz: isBlitz,
         ),
       ),
     );
     _initHome();
+  }
+
+  void _openPrivacySheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'DrivePass Privacy Policy',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    '1. Local Study Progress: Quiz scores, streak counts, daily blitz completion, and spaced-repetition mastery levels are stored locally on your device via SharedPreferences.',
+                    style: TextStyle(fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    '2. Advertising (Google AdMob): DrivePass uses Google Mobile Ads to serve banner, interstitial, and rewarded ads. Google and its ad partners may process device identifiers, IP address, and ad interaction data in accordance with Google policies.',
+                    style: TextStyle(fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    '3. Independent Study Aid: DrivePass is not affiliated with FMCSA, DMV, DVSA, DriveTest/MTO, or any government licensing agency.',
+                    style: TextStyle(fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Hosted Policy URL: $_privacyPolicyUrl',
+                            style: TextStyle(
+                                fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Copy Policy URL',
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          onPressed: () {
+                            Clipboard.setData(
+                              const ClipboardData(text: _privacyPolicyUrl),
+                            );
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Privacy Policy URL copied.'),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -368,6 +482,9 @@ class _HomeScreenState extends State<HomeScreen> {
         .where((q) => q.region == _selectedRegion && _missedIds.contains(q.id))
         .toList();
 
+    final blitzDoneToday = _blitzCompletedDay == _todayString();
+    final blitzQuestions = regionQuestions.take(6).toList();
+
     final masteredCount =
         regionQuestions.where((q) => _questionLevel(q) >= 2).length;
     final readinessPct = regionQuestions.isEmpty
@@ -381,8 +498,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final remainingToMaster = regionQuestions.length - masteredCount;
     final dailyTarget = remainingToMaster <= 0
-        ? 5
-        : (remainingToMaster / daysLeft).ceil().clamp(5, 25);
+        ? 6
+        : (remainingToMaster / daysLeft).ceil().clamp(6, 25);
 
     final Map<String, List<Question>> byCategory = {};
     for (final q in regionQuestions) {
@@ -390,9 +507,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final regionLabel = {
-          'US': 'US CDL & Permit',
-          'UK': 'UK DVSA Theory',
-          'CA': 'Canada G1 Knowledge',
+          'US': 'US CDL & Permit (80% Pass)',
+          'UK': 'UK DVSA Theory (86% Pass)',
+          'CA': 'Canada G1 Knowledge (80% Pass)',
         }[_selectedRegion] ??
         'US CDL & Permit';
 
@@ -409,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 6),
+            margin: const EdgeInsets.only(right: 4),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.14),
@@ -424,6 +541,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Privacy Policy',
+            icon: const Icon(Icons.privacy_tip_outlined),
+            onPressed: _openPrivacySheet,
           ),
           IconButton(
             tooltip: widget.isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
@@ -463,7 +585,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Expanded(
                               child: Text(regionLabel,
                                   style: const TextStyle(
-                                      fontSize: 16, fontWeight: FontWeight.bold)),
+                                      fontSize: 15.5, fontWeight: FontWeight.bold)),
                             ),
                             Text('$readinessPct% Ready',
                                 style: TextStyle(
@@ -547,13 +669,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text('Daily Study Modes',
+                const Text('Daily Study & Exam Modes',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 _ModeCard(
                   icon: Icons.auto_awesome_rounded,
                   title: 'Due Today (Smart Review)',
-                  subtitle: 'Spaced repetition queue tailored to your memory',
+                  subtitle: 'Spaced repetition queue scheduled for active recall',
                   badge: '${dueQuestions.length} Due',
                   onTap: () => _openQuiz(
                     modeTitle: 'Due Today',
@@ -565,9 +687,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 10),
                 _ModeCard(
+                  icon: Icons.bolt_rounded,
+                  title: '24h Daily Blitz Challenge',
+                  subtitle: blitzDoneToday
+                      ? 'Completed for today—resets in 24h (all other modes stay open)'
+                      : 'Quick 6-question daily streak booster',
+                  badge: blitzDoneToday ? 'Done (24h)' : '6 Qs',
+                  onTap: () => _openQuiz(
+                    modeTitle: '24h Daily Blitz',
+                    pool: blitzQuestions,
+                    timed: true,
+                    isBlitz: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _ModeCard(
                   icon: Icons.timer_rounded,
                   title: 'Timed Mock Exam',
-                  subtitle: 'Simulate test-day pacing under time pressure',
+                  subtitle:
+                      'Simulate exam conditions (${_passThresholdPct(_selectedRegion)}% target pass mark)',
                   badge: '${regionQuestions.length} Qs',
                   onTap: () => _openQuiz(
                     modeTitle: 'Timed Mock Exam',
@@ -579,7 +717,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _ModeCard(
                   icon: Icons.track_changes_rounded,
                   title: 'Weak Spots Review',
-                  subtitle: 'Drill questions you previously missed until mastered',
+                  subtitle: 'Drill previously missed rules until mastered',
                   badge: '${weakQuestions.length} Left',
                   onTap: () => _openQuiz(
                     modeTitle: 'Weak Spots Review',
@@ -628,9 +766,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   }),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: _openPrivacySheet,
+                      child: const Text('Privacy Policy'),
+                    ),
+                  ],
+                ),
                 const Text(
-                  'Disclaimer: DrivePass is an independent study aid and is not affiliated with FMCSA, DMV, DVSA, or any government licensing body.',
+                  'Disclaimer: DrivePass is an independent study aid and is not affiliated with FMCSA, DMV, DVSA, DriveTest/MTO, or any government licensing agency.',
                   style: TextStyle(fontSize: 11.5, color: Colors.grey),
                   textAlign: TextAlign.center,
                 ),
@@ -693,6 +840,8 @@ class QuizScreen extends StatefulWidget {
   final String modeTitle;
   final List<Question> questions;
   final bool timed;
+  final int passThresholdPct;
+  final bool isBlitz;
 
   const QuizScreen({
     super.key,
@@ -700,6 +849,8 @@ class QuizScreen extends StatefulWidget {
     required this.modeTitle,
     required this.questions,
     required this.timed,
+    required this.passThresholdPct,
+    this.isBlitz = false,
   });
 
   @override
@@ -828,6 +979,9 @@ class _QuizScreenState extends State<QuizScreen> {
     if (pct > prev) {
       await prefs.setInt('best_score_${widget.region}', pct);
     }
+    if (widget.isBlitz && total > 0) {
+      await prefs.setString('blitz_day_${widget.region}', _todayString());
+    }
 
     if (_interstitialAd != null && total >= 5) {
       _interstitialAd!.show();
@@ -841,6 +995,7 @@ class _QuizScreenState extends State<QuizScreen> {
           modeTitle: widget.modeTitle,
           score: _score,
           total: total,
+          passThresholdPct: widget.passThresholdPct,
           log: _log,
           rewardedAd: _rewardedAd,
         ),
@@ -983,6 +1138,7 @@ class ResultsScreen extends StatefulWidget {
   final String modeTitle;
   final int score;
   final int total;
+  final int passThresholdPct;
   final List<dynamic> log;
   final RewardedAd? rewardedAd;
 
@@ -991,6 +1147,7 @@ class ResultsScreen extends StatefulWidget {
     required this.modeTitle,
     required this.score,
     required this.total,
+    required this.passThresholdPct,
     required this.log,
     this.rewardedAd,
   });
@@ -1023,7 +1180,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final pct = widget.total == 0 ? 0 : ((widget.score / widget.total) * 100).round();
-    final passed = pct >= 80;
+    final passed = pct >= widget.passThresholdPct;
 
     return Scaffold(
       appBar: AppBar(title: Text('${widget.modeTitle} Results')),
@@ -1044,8 +1201,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    passed ? 'EXAM READY ($pct%)' : 'KEEP PRACTICING ($pct%)',
-                    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+                    passed
+                        ? 'PASS TARGET MET ($pct% vs ${widget.passThresholdPct}%)'
+                        : 'NEEDS REVIEW ($pct% vs ${widget.passThresholdPct}% target)',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
                   Text('Score: ${widget.score} / ${widget.total} • Spaced schedule updated'),
