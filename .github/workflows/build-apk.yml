@@ -36,13 +36,19 @@ jobs:
           import re
 
           for manifest in glob.glob("**/AndroidManifest.xml", recursive=True):
-              if "/app/src/main/AndroidManifest.xml" in manifest or manifest.startswith("app/src/main/AndroidManifest.xml"):
+              norm = manifest.replace("\\", "/")
+              if norm.endswith("app/src/main/AndroidManifest.xml"):
                   with open(manifest, "r", encoding="utf-8") as f:
                       text = f.read()
                   text = re.sub(r'android:label="[^"]*"', 'android:label="DrivePass"', text, count=1)
-                  meta = '        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="ca-app-pub-6157838636757963~3047764221"/>\n    </application>'
-                  if "com.google.android.gms.ads.APPLICATION_ID" not in text and "    </application>" in text:
-                      text = text.replace("    </application>", meta, 1)
+                  meta = (
+                      '        <meta-data\n'
+                      '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
+                      '            android:value="ca-app-pub-6157838636757963~3047764221" />\n'
+                      '</application>'
+                  )
+                  if "com.google.android.gms.ads.APPLICATION_ID" not in text and "</application>" in text:
+                      text = re.sub(r'[ \t]*</application>', meta, text, count=1)
                   with open(manifest, "w", encoding="utf-8") as f:
                       f.write(text)
 
@@ -91,7 +97,7 @@ jobs:
               elif gradle.endswith(".gradle") and "abortOnError" not in gtext and "android {" in gtext:
                   gtext = gtext.replace(
                       "android {",
-                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds = false\n    }",
+                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds false\n    }",
                       1,
                   )
               with open(gradle, "w", encoding="utf-8") as f:
@@ -114,7 +120,8 @@ jobs:
                   f.write(stext)
 
           for bg in glob.glob("**/build.gradle*", recursive=True):
-              if "/app/" in bg or bg.startswith("app/"):
+              norm = bg.replace("\\", "/")
+              if "/app/" in norm or norm.startswith("app/"):
                   continue
               with open(bg, "r", encoding="utf-8") as f:
                   btext = f.read()
