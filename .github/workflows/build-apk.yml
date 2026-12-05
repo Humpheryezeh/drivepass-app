@@ -53,12 +53,8 @@ jobs:
           -keep class com.google.android.gms.ads.** { *; }
           -keep class com.google.android.gms.** { *; }
           -keep class com.google.ads.** { *; }
-          -keep class androidx.window.** { *; }
-          -keep class androidx.window.extensions.** { *; }
-          -keep class androidx.window.sidecar.** { *; }
           -dontwarn com.google.android.gms.**
           -dontwarn com.google.android.play.**
-          -dontwarn androidx.window.**
           """
           os.makedirs("android/app", exist_ok=True)
           with open("android/app/proguard-rules.pro", "w", encoding="utf-8") as f:
@@ -69,6 +65,10 @@ jobs:
                   gtext = f.read()
               gtext = re.sub(r'applicationId\s*=\s*["\'][^"\']+["\']', 'applicationId = "com.drivepass.app"', gtext)
               gtext = re.sub(r'applicationId\s+["\'][^"\']+["\']', 'applicationId "com.drivepass.app"', gtext)
+              gtext = re.sub(r'isMinifyEnabled\s*=\s*true', 'isMinifyEnabled = false', gtext)
+              gtext = re.sub(r'minifyEnabled\s+true', 'minifyEnabled false', gtext)
+              gtext = re.sub(r'isShrinkResources\s*=\s*true', 'isShrinkResources = false', gtext)
+              gtext = re.sub(r'shrinkResources\s+true', 'shrinkResources false', gtext)
               if "proguard-rules.pro" not in gtext:
                   if gradle.endswith(".kts") and "release {" in gtext:
                       gtext = gtext.replace(
@@ -91,7 +91,7 @@ jobs:
               elif gradle.endswith(".gradle") and "abortOnError" not in gtext and "android {" in gtext:
                   gtext = gtext.replace(
                       "android {",
-                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds false\n    }",
+                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds = false\n    }",
                       1,
                   )
               with open(gradle, "w", encoding="utf-8") as f:
