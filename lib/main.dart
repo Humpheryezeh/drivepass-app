@@ -13,16 +13,8 @@ const String kRewardedAdUnitId = 'ca-app-pub-6157838636757963/8079377860';
 const String kPrivacyPolicyUrl = 'https://sites.google.com/view/drivepass/';
 
 void main() {
-  runZonedGuarded(() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    FlutterError.onError = (FlutterErrorDetails details) {
-      FlutterError.presentError(details);
-    };
-    try {
-      await MobileAds.instance.initialize();
-    } catch (_) {}
-    runApp(const DrivePassApp());
-  }, (_, __) {});
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const DrivePassApp());
 }
 
 class DrivePassApp extends StatefulWidget {
@@ -38,10 +30,13 @@ class _DrivePassAppState extends State<DrivePassApp> {
   @override
   void initState() {
     super.initState();
-    _loadTheme();
+    _initSdkAndTheme();
   }
 
-  Future<void> _loadTheme() async {
+  Future<void> _initSdkAndTheme() async {
+    try {
+      await MobileAds.instance.initialize();
+    } catch (_) {}
     try {
       final prefs = await SharedPreferences.getInstance();
       final isDark = prefs.getBool('dark_mode') ?? true;
@@ -57,12 +52,12 @@ class _DrivePassAppState extends State<DrivePassApp> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('dark_mode', isDark);
-      if (mounted) {
-        setState(() {
-          _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
-        });
-      }
     } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+      });
+    }
   }
 
   @override
@@ -136,27 +131,30 @@ class _AnchoredBannerAdState extends State<_AnchoredBannerAd> {
   @override
   void initState() {
     super.initState();
-    try {
-      _bannerAd = BannerAd(
-        adUnitId: widget.adUnitId,
-        size: AdSize.banner,
-        request: const AdRequest(),
-        listener: BannerAdListener(
-          onAdLoaded: (_) {
-            if (mounted) setState(() => _isLoaded = true);
-          },
-          onAdFailedToLoad: (ad, _) {
-            ad.dispose();
-            if (mounted) {
-              setState(() {
-                _bannerAd = null;
-                _isLoaded = false;
-              });
-            }
-          },
-        ),
-      )..load();
-    } catch (_) {}
+    Future.microtask(() {
+      if (!mounted) return;
+      try {
+        _bannerAd = BannerAd(
+          adUnitId: widget.adUnitId,
+          size: AdSize.banner,
+          request: const AdRequest(),
+          listener: BannerAdListener(
+            onAdLoaded: (_) {
+              if (mounted) setState(() => _isLoaded = true);
+            },
+            onAdFailedToLoad: (ad, _) {
+              ad.dispose();
+              if (mounted) {
+                setState(() {
+                  _bannerAd = null;
+                  _isLoaded = false;
+                });
+              }
+            },
+          ),
+        )..load();
+      } catch (_) {}
+    });
   }
 
   @override
@@ -784,7 +782,7 @@ class _MainShellState extends State<MainShell> {
   String _selectedRegion = 'US';
   String _selectedVehicle = 'All';
   int _mockQuestionCount = 20;
-  List<Question> _allQuestions = [];
+  List<Question> _allQuestions = buildExpandedQuestionBank(const []);
   List<String> _missedIds = [];
   List<String> _bookmarkedIds = [];
   Map<String, int> _mistakeStreakMap = {};
@@ -803,16 +801,16 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
-    _loadAllState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadAllState();
+    });
   }
 
   Future<void> _loadAllState() async {
+    final List<Question> loadedQuestions = [];
     try {
-      final prefs = await SharedPreferences.getInstance();
       final rawJson = await rootBundle.loadString('assets/questions.json');
       final dynamic decoded = json.decode(rawJson);
-
-      final List<Question> loadedQuestions = [];
       if (decoded is List) {
         for (final item in decoded) {
           if (item is Map<String, dynamic>) {
@@ -824,9 +822,15 @@ class _MainShellState extends State<MainShell> {
           }
         }
       }
+    } catch (_) {}
 
-      final parsedQuestions = buildExpandedQuestionBank(loadedQuestions);
+    final parsedQuestions = buildExpandedQuestionBank(loadedQuestions);
+    if (mounted) {
+      setState(() => _allQuestions = parsedQuestions);
+    }
 
+    try {
+      final prefs = await SharedPreferences.getInstance();
       final todayKey = _todayString();
       final lastOpenDay = prefs.getString('last_open_day');
       int streak = prefs.getInt('streak_days') ?? 1;
@@ -891,7 +895,6 @@ class _MainShellState extends State<MainShell> {
 
       if (mounted) {
         setState(() {
-          _allQuestions = parsedQuestions;
           _selectedRegion = validRegion;
           _selectedVehicle = validVehicle;
           _mockQuestionCount = savedMockCount;
@@ -940,24 +943,30 @@ class _MainShellState extends State<MainShell> {
   }
 
   Future<void> _selectRegion(String region) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selected_region', region);
-    final examMillis = prefs.getInt('exam_date_$region');
-    final blitzDay = prefs.getString('blitz_day_$region');
-    if (mounted) {
-      setState(() {
-        _selectedRegion = region;
-        _blitzCompletedDay = blitzDay;
-        _examDate = examMillis != null
-            ? DateTime.fromMillisecondsSinceEpoch(examMillis)
-            : null;
-      });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('selected_region', region);
+      final examMillis = prefs.getInt('exam_date_$region');
+      final blitzDay = prefs.getString('blitz_day_$region');
+      if (mounted) {
+        setState(() {
+          _selectedRegion = region;
+          _blitzCompletedDay = blitzDay;
+          _examDate = examMillis != null
+              ? DateTime.fromMillisecondsSinceEpoch(examMillis)
+              : null;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _selectedRegion = region);
     }
   }
 
   Future<void> _selectVehicle(String vehicle) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selected_vehicle', vehicle);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('selected_vehicle', vehicle);
+    } catch (_) {}
     if (mounted) {
       setState(() => _selectedVehicle = vehicle);
     }
@@ -965,22 +974,28 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _setMockQuestionCount(int count) async {
     final clamped = count.clamp(5, 50);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('mock_question_count', clamped);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('mock_question_count', clamped);
+    } catch (_) {}
     if (mounted) {
       setState(() => _mockQuestionCount = clamped);
     }
   }
 
   Future<void> _setMasteryRequired(int value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('mastery_required', value);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('mastery_required', value);
+    } catch (_) {}
     if (mounted) setState(() => _masteryRequired = value);
   }
 
   Future<void> _toggleDailyReminder(bool enabled) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('daily_reminder_enabled', enabled);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('daily_reminder_enabled', enabled);
+    } catch (_) {}
     if (mounted) {
       setState(() => _dailyReminderEnabled = enabled);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1001,10 +1016,12 @@ class _MainShellState extends State<MainShell> {
       initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
     );
     if (picked != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('reminder_hour', picked.hour);
-      await prefs.setInt('reminder_minute', picked.minute);
-      await prefs.setBool('daily_reminder_enabled', true);
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('reminder_hour', picked.hour);
+        await prefs.setInt('reminder_minute', picked.minute);
+        await prefs.setBool('daily_reminder_enabled', true);
+      } catch (_) {}
       if (mounted) {
         setState(() {
           _reminderHour = picked.hour;
@@ -1142,14 +1159,16 @@ class _MainShellState extends State<MainShell> {
                 ),
                 FilledButton(
                   onPressed: () async {
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setInt('user_app_rating', tempRating);
-                    if (noteController.text.trim().isNotEmpty) {
-                      await prefs.setString(
-                        'user_feedback_note',
-                        noteController.text.trim(),
-                      );
-                    }
+                    try {
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setInt('user_app_rating', tempRating);
+                      if (noteController.text.trim().isNotEmpty) {
+                        await prefs.setString(
+                          'user_feedback_note',
+                          noteController.text.trim(),
+                        );
+                      }
+                    } catch (_) {}
                     if (mounted) {
                       setState(() => _userRating = tempRating);
                     }
@@ -1186,11 +1205,13 @@ class _MainShellState extends State<MainShell> {
       lastDate: now.add(const Duration(days: 365)),
     );
     if (picked != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(
-        'exam_date_$_selectedRegion',
-        picked.millisecondsSinceEpoch,
-      );
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt(
+          'exam_date_$_selectedRegion',
+          picked.millisecondsSinceEpoch,
+        );
+      } catch (_) {}
       if (mounted) setState(() => _examDate = picked);
     }
   }
@@ -2851,16 +2872,17 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Future<void> _loadBookmarks() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (mounted) {
-      setState(() {
-        _bookmarkedIds = (prefs.getStringList('bookmarked_ids') ?? []).toSet();
-      });
-    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (mounted) {
+        setState(() {
+          _bookmarkedIds = (prefs.getStringList('bookmarked_ids') ?? []).toSet();
+        });
+      }
+    } catch (_) {}
   }
 
   Future<void> _toggleBookmark(String id) async {
-    final prefs = await SharedPreferences.getInstance();
     setState(() {
       if (_bookmarkedIds.contains(id)) {
         _bookmarkedIds.remove(id);
@@ -2868,26 +2890,31 @@ class _QuizScreenState extends State<QuizScreen> {
         _bookmarkedIds.add(id);
       }
     });
-    await prefs.setStringList('bookmarked_ids', _bookmarkedIds.toList());
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('bookmarked_ids', _bookmarkedIds.toList());
+    } catch (_) {}
   }
 
   void _loadAds() {
-    InterstitialAd.load(
-      adUnitId: kInterstitialAdUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitialAd = ad,
-        onAdFailedToLoad: (_) => _interstitialAd = null,
-      ),
-    );
-    RewardedAd.load(
-      adUnitId: kRewardedAdUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewardedAd = ad,
-        onAdFailedToLoad: (_) => _rewardedAd = null,
-      ),
-    );
+    try {
+      InterstitialAd.load(
+        adUnitId: kInterstitialAdUnitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) => _interstitialAd = ad,
+          onAdFailedToLoad: (_) => _interstitialAd = null,
+        ),
+      );
+      RewardedAd.load(
+        adUnitId: kRewardedAdUnitId,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) => _rewardedAd = ad,
+          onAdFailedToLoad: (_) => _rewardedAd = null,
+        ),
+      );
+    } catch (_) {}
   }
 
   String _todayString() {
@@ -2900,60 +2927,6 @@ class _QuizScreenState extends State<QuizScreen> {
     final Question q = widget.questions[_index];
     final correct = i == q.correctIndex;
 
-    final prefs = await SharedPreferences.getInstance();
-    final missed = prefs.getStringList('missed_ids') ?? [];
-
-    Map<String, int> mistakeStreaks = {};
-    try {
-      final parsed = json.decode(prefs.getString('mistake_streaks') ?? '{}');
-      if (parsed is Map) {
-        parsed.forEach((k, v) {
-          mistakeStreaks[k.toString()] = (v as num?)?.toInt() ?? 0;
-        });
-      }
-    } catch (_) {}
-
-    if (correct) {
-      if (missed.contains(q.id)) {
-        final nextStreak = (mistakeStreaks[q.id] ?? 0) + 1;
-        if (nextStreak >= widget.masteryRequired) {
-          missed.remove(q.id);
-          mistakeStreaks.remove(q.id);
-        } else {
-          mistakeStreaks[q.id] = nextStreak;
-        }
-      }
-    } else {
-      if (!missed.contains(q.id)) missed.add(q.id);
-      mistakeStreaks[q.id] = 0;
-    }
-
-    await prefs.setStringList('missed_ids', missed);
-    await prefs.setString('mistake_streaks', json.encode(mistakeStreaks));
-
-    Map<String, dynamic> srsMap = {};
-    try {
-      final parsed = json.decode(prefs.getString('srs_map') ?? '{}');
-      if (parsed is Map<String, dynamic>) srsMap = parsed;
-    } catch (_) {}
-
-    final prevEntry = srsMap[q.id];
-    final prevLevel =
-        (prevEntry is Map) ? ((prevEntry['level'] as num?)?.toInt() ?? 0) : 0;
-    final nextLevel = correct ? (prevLevel + 1).clamp(1, 3) : 0;
-    final daysUntilNext =
-        correct ? (nextLevel == 1 ? 1 : (nextLevel == 2 ? 3 : 7)) : 0;
-    final nextDue = DateTime.now()
-        .add(Duration(days: daysUntilNext))
-        .millisecondsSinceEpoch;
-
-    srsMap[q.id] = {'level': nextLevel, 'due': nextDue};
-    await prefs.setString('srs_map', json.encode(srsMap));
-
-    final todayKey = 'answered_${_todayString()}';
-    final count = (prefs.getInt(todayKey) ?? 0) + 1;
-    await prefs.setInt(todayKey, count);
-
     if (mounted) {
       setState(() {
         _chosen = i;
@@ -2961,6 +2934,62 @@ class _QuizScreenState extends State<QuizScreen> {
         _log.add({'q': q, 'picked': i, 'correct': correct});
       });
     }
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final missed = prefs.getStringList('missed_ids') ?? [];
+
+      Map<String, int> mistakeStreaks = {};
+      try {
+        final parsed = json.decode(prefs.getString('mistake_streaks') ?? '{}');
+        if (parsed is Map) {
+          parsed.forEach((k, v) {
+            mistakeStreaks[k.toString()] = (v as num?)?.toInt() ?? 0;
+          });
+        }
+      } catch (_) {}
+
+      if (correct) {
+        if (missed.contains(q.id)) {
+          final nextStreak = (mistakeStreaks[q.id] ?? 0) + 1;
+          if (nextStreak >= widget.masteryRequired) {
+            missed.remove(q.id);
+            mistakeStreaks.remove(q.id);
+          } else {
+            mistakeStreaks[q.id] = nextStreak;
+          }
+        }
+      } else {
+        if (!missed.contains(q.id)) missed.add(q.id);
+        mistakeStreaks[q.id] = 0;
+      }
+
+      await prefs.setStringList('missed_ids', missed);
+      await prefs.setString('mistake_streaks', json.encode(mistakeStreaks));
+
+      Map<String, dynamic> srsMap = {};
+      try {
+        final parsed = json.decode(prefs.getString('srs_map') ?? '{}');
+        if (parsed is Map<String, dynamic>) srsMap = parsed;
+      } catch (_) {}
+
+      final prevEntry = srsMap[q.id];
+      final prevLevel =
+          (prevEntry is Map) ? ((prevEntry['level'] as num?)?.toInt() ?? 0) : 0;
+      final nextLevel = correct ? (prevLevel + 1).clamp(1, 3) : 0;
+      final daysUntilNext =
+          correct ? (nextLevel == 1 ? 1 : (nextLevel == 2 ? 3 : 7)) : 0;
+      final nextDue = DateTime.now()
+          .add(Duration(days: daysUntilNext))
+          .millisecondsSinceEpoch;
+
+      srsMap[q.id] = {'level': nextLevel, 'due': nextDue};
+      await prefs.setString('srs_map', json.encode(srsMap));
+
+      final todayKey = 'answered_${_todayString()}';
+      final count = (prefs.getInt(todayKey) ?? 0) + 1;
+      await prefs.setInt(todayKey, count);
+    } catch (_) {}
   }
 
   Future<void> _next() async {
@@ -2979,37 +3008,43 @@ class _QuizScreenState extends State<QuizScreen> {
     final total = widget.questions.length;
     final pct = total == 0 ? 0 : ((_score / total) * 100).round();
     final passed = pct >= widget.passThresholdPct;
-    final prefs = await SharedPreferences.getInstance();
 
-    if (widget.isBlitz && total > 0) {
-      await prefs.setString('blitz_day_${widget.region}', _todayString());
-    }
+    int completedSessions = 1;
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-    if (widget.isMockExam && total > 0) {
-      List<dynamic> history = [];
-      try {
-        final parsed = json.decode(prefs.getString('exam_history') ?? '[]');
-        if (parsed is List) history = parsed;
-      } catch (_) {}
-      history.insert(0, {
-        'region': widget.region,
-        'score': _score,
-        'total': total,
-        'pct': pct,
-        'passed': passed,
-        'date': _todayString(),
-      });
-      if (history.length > 25) history = history.sublist(0, 25);
-      await prefs.setString('exam_history', json.encode(history));
-    }
+      if (widget.isBlitz && total > 0) {
+        await prefs.setString('blitz_day_${widget.region}', _todayString());
+      }
 
-    final completedSessions = (prefs.getInt('completed_quiz_sessions') ?? 0) + 1;
-    await prefs.setInt('completed_quiz_sessions', completedSessions);
+      if (widget.isMockExam && total > 0) {
+        List<dynamic> history = [];
+        try {
+          final parsed = json.decode(prefs.getString('exam_history') ?? '[]');
+          if (parsed is List) history = parsed;
+        } catch (_) {}
+        history.insert(0, {
+          'region': widget.region,
+          'score': _score,
+          'total': total,
+          'pct': pct,
+          'passed': passed,
+          'date': _todayString(),
+        });
+        if (history.length > 25) history = history.sublist(0, 25);
+        await prefs.setString('exam_history', json.encode(history));
+      }
+
+      completedSessions = (prefs.getInt('completed_quiz_sessions') ?? 0) + 1;
+      await prefs.setInt('completed_quiz_sessions', completedSessions);
+    } catch (_) {}
 
     final shouldShowInterstitial =
         _interstitialAd != null && total >= 5 && (widget.isMockExam || completedSessions % 2 == 0);
     if (shouldShowInterstitial) {
-      _interstitialAd!.show();
+      try {
+        _interstitialAd!.show();
+      } catch (_) {}
     }
 
     if (!mounted) return;
@@ -3238,11 +3273,15 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   void _unlockBonusTips() {
     if (widget.rewardedAd != null) {
-      widget.rewardedAd!.show(
-        onUserEarnedReward: (_, __) {
-          if (mounted) setState(() => _bonusTipsUnlocked = true);
-        },
-      );
+      try {
+        widget.rewardedAd!.show(
+          onUserEarnedReward: (_, __) {
+            if (mounted) setState(() => _bonusTipsUnlocked = true);
+          },
+        );
+      } catch (_) {
+        setState(() => _bonusTipsUnlocked = true);
+      }
     } else {
       setState(() => _bonusTipsUnlocked = true);
     }
