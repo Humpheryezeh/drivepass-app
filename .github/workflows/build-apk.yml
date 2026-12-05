@@ -1,4 +1,4 @@
-name: Build DrivePass APK
+name: Build DrivePass Release
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
         run: |
           rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
           if [ ! -d "android" ]; then
-            flutter create --platforms=android --org=com.drivepass.prep --project-name=drivepass .
+            flutter create --platforms=android --org=com.drivepass --project-name=app .
           fi
 
           python3 - << 'EOF'
@@ -48,22 +48,22 @@ jobs:
           for gradle in glob.glob("**/app/build.gradle*", recursive=True):
               with open(gradle, "r", encoding="utf-8") as f:
                   gtext = f.read()
+              gtext = re.sub(r'applicationId\s*=\s*["\'][^"\']+["\']', 'applicationId = "com.drivepass.app"', gtext)
+              gtext = re.sub(r'applicationId\s+["\'][^"\']+["\']', 'applicationId "com.drivepass.app"', gtext)
               if gradle.endswith(".kts") and "abortOnError" not in gtext and "android {" in gtext:
                   gtext = gtext.replace(
                       "android {",
                       "android {\n    lint {\n        abortOnError = false\n        checkReleaseBuilds = false\n    }",
                       1,
                   )
-                  with open(gradle, "w", encoding="utf-8") as f:
-                      f.write(gtext)
               elif gradle.endswith(".gradle") and "abortOnError" not in gtext and "android {" in gtext:
                   gtext = gtext.replace(
                       "android {",
                       "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds false\n    }",
                       1,
                   )
-                  with open(gradle, "w", encoding="utf-8") as f:
-                      f.write(gtext)
+              with open(gradle, "w", encoding="utf-8") as f:
+                  f.write(gtext)
 
           for sg in glob.glob("**/settings.gradle*", recursive=True):
               with open(sg, "r", encoding="utf-8") as f:
@@ -132,24 +132,48 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
-      - name: Build and Sign APK
+      - name: Decode Keystore & Build Release AAB and APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DRIVEPASS_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.DRIVEPASS_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DRIVEPASS_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DRIVEPASS_KEY_PASSWORD }}
         run: |
           rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
-          flutter build apk --debug
-          APK_SRC=$(find . -name "app-debug.apk" | head -n 1)
-          if [ -z "$APK_SRC" ]; then
-            echo "app-debug.apk not found"
-            exit 1
-          fi
-          OUT_DIR=$(dirname "$APK_SRC")
-          keytool -genkeypair -v -keystore release-key.jks -alias drivepass -keyalg RSA -keysize 2048 -validity 10000 -storepass drivepass123 -keypass drivepass123 -dname "CN=DrivePass, OU=App, O=DrivePass, L=Enugu, S=Enugu, C=NG"
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_SRC" "$OUT_DIR/app-aligned.apk"
-          "$BUILD_TOOLS/apksigner" sign --ks release-key.jks --ks-key-alias drivepass --ks-pass pass:drivepass123 --key-pass pass:drivepass123 --out "$OUT_DIR/app-signed.apk" "$OUT_DIR/app-aligned.apk"
-          cp "$OUT_DIR/app-signed.apk" ./app-signed.apk
+          echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > drivepass-upload.jks
 
-      - name: Upload Signed APK
+          flutter build appbundle --release
+          AAB_SRC=$(find . -name "app-release.aab" | head -n 1)
+          if [ -n "$AAB_SRC" ]; then
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore drivepass-upload.jks \
+              -storepass "$STORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              "$AAB_SRC" "$KEY_ALIAS"
+            cp "$AAB_SRC" ./app-release.aab
+          fi
+
+          flutter build apk --release
+          APK_SRC=$(find . -name "app-release.apk" | head -n 1)
+          if [ -n "$APK_SRC" ]; then
+            OUT_DIR=$(dirname "$APK_SRC")
+            BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_SRC" "$OUT_DIR/app-aligned.apk"
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks drivepass-upload.jks \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "pass:$STORE_PASSWORD" \
+              --key-pass "pass:$KEY_PASSWORD" \
+              --out ./app-signed.apk \
+              "$OUT_DIR/app-aligned.apk"
+          fi
+
+          rm -f drivepass-upload.jks
+
+      - name: Upload Signed Release Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: drivepass-apk
-          path: app-signed.apk
+          name: drivepass-release
+          path: |
+            app-release.aab
+            app-signed.apk
