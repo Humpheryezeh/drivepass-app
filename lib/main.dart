@@ -170,8 +170,8 @@ class Question {
 class RoadSignItem {
   final String id;
   final String region;
-  final String type; // Warning, Prohibitory, Instruction
-  final String shape; // triangle, red_circle, blue_circle, octagon, diamond, pentagon
+  final String type;
+  final String shape;
   final String symbol;
   final String title;
   final String meaning;
@@ -188,7 +188,6 @@ class RoadSignItem {
 }
 
 const List<RoadSignItem> kRoadSigns = [
-  // US Signs
   RoadSignItem(
     id: 'us_s1',
     region: 'US',
@@ -214,7 +213,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: '13\'6"',
     title: 'Low Clearance Ahead',
-    meaning: 'Bridge or overhead structure height limit. Never attempt to pass if your commercial vehicle exceeds posted height.',
+    meaning: 'Bridge or overhead structure height limit. Never pass if your commercial vehicle exceeds posted height.',
   ),
   RoadSignItem(
     id: 'us_s4',
@@ -223,9 +222,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'blue_circle',
     symbol: 'WEIGH',
     title: 'Weigh Station / Inspection',
-    meaning: 'All commercial motor vehicles must enter open weigh stations for weight and safety compliance checks.',
+    meaning: 'Commercial motor vehicles must enter open weigh stations for weight and safety compliance checks.',
   ),
-  // UK Signs
   RoadSignItem(
     id: 'uk_s1',
     region: 'UK',
@@ -262,7 +260,6 @@ const List<RoadSignItem> kRoadSigns = [
     title: 'Keep Left (Mandatory)',
     meaning: 'Blue circular signs give positive mandatory instructions—pass on the left side.',
   ),
-  // Canada Signs
   RoadSignItem(
     id: 'ca_s1',
     region: 'CA',
@@ -279,7 +276,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: 'NO',
     title: 'Do Not Enter / Prohibited',
-    meaning: 'Red circle with slash indicates an action or entry that is legally prohibited.',
+    meaning: 'Red circle indicates an action or entry that is legally prohibited.',
   ),
   RoadSignItem(
     id: 'ca_s3',
@@ -288,7 +285,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'HOV',
     title: 'Reserved HOV / Bus Lane',
-    meaning: 'White diamond indicates a lane reserved for buses, bicycles, or high-occupancy vehicles as posted.',
+    meaning: 'Diamond sign indicates a lane reserved for buses, bicycles, or high-occupancy vehicles as posted.',
   ),
   RoadSignItem(
     id: 'ca_s4',
@@ -324,7 +321,7 @@ class _MainShellState extends State<MainShell> {
   Map<String, int> _mistakeStreakMap = {};
   Map<String, dynamic> _srsData = {};
   List> _examHistory = [];
-  int _masteryRequired = 2; // 1, 2, or 3 consecutive correct answers to clear mistake
+  int _masteryRequired = 2;
   int _streakDays = 1;
   int _todayAnswered = 0;
   String? _blitzCompletedDay;
