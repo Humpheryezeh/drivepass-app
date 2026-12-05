@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const bool kEnableAds = true;
 const String kAdMobAppId = 'ca-app-pub-6157838636757963~3047764221';
 const String kBannerAdUnitId = 'ca-app-pub-6157838636757963/9557332255';
 const String kInterstitialAdUnitId = 'ca-app-pub-6157838636757963/7861107206';
@@ -113,6 +114,7 @@ class AdSafeManager {
   static RewardedAd? _rewardedAd;
 
   static Future<bool> ensureInitialized() async {
+    if (!kEnableAds) return false;
     if (_initialized) return true;
     if (_initAttempted) return false;
     _initAttempted = true;
@@ -128,7 +130,7 @@ class AdSafeManager {
   }
 
   static void preloadInterstitial() {
-    if (!_initialized) return;
+    if (!kEnableAds || !_initialized) return;
     try {
       InterstitialAd.load(
         adUnitId: kInterstitialAdUnitId,
@@ -142,6 +144,7 @@ class AdSafeManager {
   }
 
   static void showInterstitialIfReady() {
+    if (!kEnableAds) return;
     final ad = _interstitialAd;
     if (ad == null) {
       preloadInterstitial();
@@ -166,7 +169,7 @@ class AdSafeManager {
   }
 
   static void preloadRewarded() {
-    if (!_initialized) return;
+    if (!kEnableAds || !_initialized) return;
     try {
       RewardedAd.load(
         adUnitId: kRewardedAdUnitId,
@@ -180,6 +183,10 @@ class AdSafeManager {
   }
 
   static void showRewarded({required VoidCallback onReward}) {
+    if (!kEnableAds || !_initialized) {
+      onReward();
+      return;
+    }
     final ad = _rewardedAd;
     if (ad == null) {
       onReward();
@@ -222,7 +229,7 @@ class _SafeBannerSlotState extends State<SafeBannerSlot> {
   @override
   void initState() {
     super.initState();
-    if (widget.adsEnabled) {
+    if (kEnableAds && widget.adsEnabled) {
       _loadBanner();
     }
   }
@@ -230,7 +237,7 @@ class _SafeBannerSlotState extends State<SafeBannerSlot> {
   @override
   void didUpdateWidget(covariant SafeBannerSlot oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!oldWidget.adsEnabled && widget.adsEnabled && _banner == null) {
+    if (kEnableAds && !oldWidget.adsEnabled && widget.adsEnabled && _banner == null) {
       _loadBanner();
     }
   }
@@ -265,7 +272,7 @@ class _SafeBannerSlotState extends State<SafeBannerSlot> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded || _banner == null) return const SizedBox.shrink();
+    if (!kEnableAds || !_loaded || _banner == null) return const SizedBox.shrink();
     return Container(
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -317,13 +324,15 @@ class _DrivePassHomeState extends State<DrivePassHome> {
   Future<void> _bootstrap() async {
     await _loadProgress();
     await _loadQuestions();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future.delayed(const Duration(milliseconds: 600));
-      final ok = await AdSafeManager.ensureInitialized();
-      if (mounted && ok) {
-        setState(() => _adsReady = true);
-      }
-    });
+    if (kEnableAds) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await Future.delayed(const Duration(seconds: 2));
+        final ok = await AdSafeManager.ensureInitialized();
+        if (mounted && ok) {
+          setState(() => _adsReady = true);
+        }
+      });
+    }
   }
 
   Future<void> _loadProgress() async {
@@ -415,11 +424,9 @@ class _DrivePassHomeState extends State<DrivePassHome> {
   }
 
   List<Question> get _filteredPool {
-    final byRegion =
-        _allQuestions.where((q) => q.region == _region).toList();
+    final byRegion = _allQuestions.where((q) => q.region == _region).toList();
     if (_vehicle == 'All') return byRegion;
-    final byVehicle =
-        byRegion.where((q) => q.vehicle == _vehicle).toList();
+    final byVehicle = byRegion.where((q) => q.vehicle == _vehicle).toList();
     return byVehicle.isNotEmpty ? byVehicle : byRegion;
   }
 
