@@ -12,12 +12,17 @@ const String kInterstitialAdUnitId = 'ca-app-pub-6157838636757963/7861107206';
 const String kRewardedAdUnitId = 'ca-app-pub-6157838636757963/8079377860';
 const String kPrivacyPolicyUrl = 'https://sites.google.com/view/drivepass/';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await MobileAds.instance.initialize();
-  } catch (_) {}
-  runApp(const DrivePassApp());
+void main() {
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.presentError(details);
+    };
+    try {
+      await MobileAds.instance.initialize();
+    } catch (_) {}
+    runApp(const DrivePassApp());
+  }, (_, __) {});
 }
 
 class DrivePassApp extends StatefulWidget {
