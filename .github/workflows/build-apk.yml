@@ -45,26 +45,12 @@ jobs:
                       '        <meta-data\n'
                       '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
                       '            android:value="ca-app-pub-6157838636757963~3047764221" />\n'
-                      '</application>'
+                      '    </application>'
                   )
                   if "com.google.android.gms.ads.APPLICATION_ID" not in text and "</application>" in text:
                       text = re.sub(r'[ \t]*</application>', meta, text, count=1)
                   with open(manifest, "w", encoding="utf-8") as f:
                       f.write(text)
-
-          proguard_rules = """
-          -keep class io.flutter.** { *; }
-          -keep class io.flutter.embedding.** { *; }
-          -keep class io.flutter.plugins.** { *; }
-          -keep class com.google.android.gms.ads.** { *; }
-          -keep class com.google.android.gms.** { *; }
-          -keep class com.google.ads.** { *; }
-          -dontwarn com.google.android.gms.**
-          -dontwarn com.google.android.play.**
-          """
-          os.makedirs("android/app", exist_ok=True)
-          with open("android/app/proguard-rules.pro", "w", encoding="utf-8") as f:
-              f.write(proguard_rules.strip() + "\n")
 
           for gradle in glob.glob("**/app/build.gradle*", recursive=True):
               with open(gradle, "r", encoding="utf-8") as f:
@@ -75,31 +61,6 @@ jobs:
               gtext = re.sub(r'minifyEnabled\s+true', 'minifyEnabled false', gtext)
               gtext = re.sub(r'isShrinkResources\s*=\s*true', 'isShrinkResources = false', gtext)
               gtext = re.sub(r'shrinkResources\s+true', 'shrinkResources false', gtext)
-              if "proguard-rules.pro" not in gtext:
-                  if gradle.endswith(".kts") and "release {" in gtext:
-                      gtext = gtext.replace(
-                          "release {",
-                          'release {\n                proguardFiles(\n                    getDefaultProguardFile("proguard-android-optimize.txt"),\n                    "proguard-rules.pro"\n                )',
-                          1,
-                      )
-                  elif gradle.endswith(".gradle") and "release {" in gtext:
-                      gtext = gtext.replace(
-                          "release {",
-                          "release {\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'",
-                          1,
-                      )
-              if gradle.endswith(".kts") and "abortOnError" not in gtext and "android {" in gtext:
-                  gtext = gtext.replace(
-                      "android {",
-                      "android {\n    lint {\n        abortOnError = false\n        checkReleaseBuilds = false\n    }",
-                      1,
-                  )
-              elif gradle.endswith(".gradle") and "abortOnError" not in gtext and "android {" in gtext:
-                  gtext = gtext.replace(
-                      "android {",
-                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds false\n    }",
-                      1,
-                  )
               with open(gradle, "w", encoding="utf-8") as f:
                   f.write(gtext)
 
@@ -118,25 +79,6 @@ jobs:
               )
               with open(sg, "w", encoding="utf-8") as f:
                   f.write(stext)
-
-          for bg in glob.glob("**/build.gradle*", recursive=True):
-              norm = bg.replace("\\", "/")
-              if "/app/" in norm or norm.startswith("app/"):
-                  continue
-              with open(bg, "r", encoding="utf-8") as f:
-                  btext = f.read()
-              btext = re.sub(
-                  r'(kotlin_version\s*=\s*["\'])[^"\']+(["\'])',
-                  r'\g<1>2.1.0\g<2>',
-                  btext,
-              )
-              btext = re.sub(
-                  r'(org\.jetbrains\.kotlin:kotlin-gradle-plugin:)[^"\']+',
-                  r'\g<1>2.1.0',
-                  btext,
-              )
-              with open(bg, "w", encoding="utf-8") as f:
-                  f.write(btext)
           EOF
 
           if [ -f "assets/icon.png" ]; then
