@@ -22,7 +22,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          cache: true
+          cache: false
 
       - name: Prepare Android Project & App Icon
         run: |
@@ -33,6 +33,7 @@ jobs:
 
           python3 - << 'EOF'
           import glob
+          import re
 
           for manifest in glob.glob("**/AndroidManifest.xml", recursive=True):
               if "/app/src/main/AndroidManifest.xml" in manifest or manifest.startswith("app/src/main/AndroidManifest.xml"):
@@ -63,6 +64,40 @@ jobs:
                   )
                   with open(gradle, "w", encoding="utf-8") as f:
                       f.write(gtext)
+
+          for sg in glob.glob("**/settings.gradle*", recursive=True):
+              with open(sg, "r", encoding="utf-8") as f:
+                  stext = f.read()
+              stext = re.sub(
+                  r'(id\(["\']org\.jetbrains\.kotlin\.android["\']\)\s+version\s+["\'])[^"\']+(["\'])',
+                  r'\g<1>2.1.0\g<2>',
+                  stext,
+              )
+              stext = re.sub(
+                  r'(kotlin\s*["\']2\.3\.\d+["\'])',
+                  r'kotlin("android") version "2.1.0"',
+                  stext,
+              )
+              with open(sg, "w", encoding="utf-8") as f:
+                  f.write(stext)
+
+          for bg in glob.glob("**/build.gradle*", recursive=True):
+              if "/app/" in bg or bg.startswith("app/"):
+                  continue
+              with open(bg, "r", encoding="utf-8") as f:
+                  btext = f.read()
+              btext = re.sub(
+                  r'(kotlin_version\s*=\s*["\'])[^"\']+(["\'])',
+                  r'\g<1>2.1.0\g<2>',
+                  btext,
+              )
+              btext = re.sub(
+                  r'(org\.jetbrains\.kotlin:kotlin-gradle-plugin:)[^"\']+',
+                  r'\g<1>2.1.0',
+                  btext,
+              )
+              with open(bg, "w", encoding="utf-8") as f:
+                  f.write(btext)
           EOF
 
           if [ -f "assets/icon.png" ]; then
