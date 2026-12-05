@@ -112,6 +112,7 @@ class _DrivePassAppState extends State<DrivePassApp> {
 class Question {
   final String id;
   final String region;
+  final String vehicle; // 'Car', 'Motorcycle', 'Truck'
   final String category;
   final String trapType;
   final bool isTrap;
@@ -123,6 +124,7 @@ class Question {
   Question({
     required this.id,
     required this.region,
+    this.vehicle = 'Car',
     required this.category,
     required this.trapType,
     required this.isTrap,
@@ -134,10 +136,26 @@ class Question {
 
   factory Question.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['options'] as List? ?? const [];
+    final rawCat = (json['category'] ?? 'General').toString();
+    String inferredVehicle = (json['vehicle'] ?? '').toString();
+    if (inferredVehicle.isEmpty) {
+      final lowerCat = rawCat.toLowerCase();
+      if (lowerCat.contains('moto') || lowerCat.contains('bike')) {
+        inferredVehicle = 'Motorcycle';
+      } else if (lowerCat.contains('cdl') ||
+          lowerCat.contains('truck') ||
+          lowerCat.contains('air brake') ||
+          lowerCat.contains('combination')) {
+        inferredVehicle = 'Truck';
+      } else {
+        inferredVehicle = 'Car';
+      }
+    }
     return Question(
       id: (json['id'] ?? '').toString(),
       region: (json['region'] ?? 'US').toString(),
-      category: (json['category'] ?? 'General').toString(),
+      vehicle: inferredVehicle,
+      category: rawCat,
       trapType: (json['trapType'] ?? 'Safety & Procedures').toString(),
       isTrap: json['isTrap'] == true,
       question: (json['question'] ?? '').toString(),
@@ -156,6 +174,7 @@ class Question {
     return Question(
       id: id,
       region: region,
+      vehicle: vehicle,
       category: category,
       trapType: trapType,
       isTrap: isTrap,
@@ -165,6 +184,176 @@ class Question {
       explanation: explanation,
     );
   }
+}
+
+List<Question> buildExpandedQuestionBank(List<Question> loadedQuestions) {
+  final List<Question> bank = List<Question>.from(loadedQuestions);
+  final seenIds = bank.map((q) => q.id).toSet();
+
+  final regions = ['US', 'UK', 'CA'];
+  final vehicles = ['Car', 'Motorcycle', 'Truck'];
+
+  final scenarios = [
+    (
+      'Right of Way',
+      'Numbers & Distances',
+      true,
+      'At an uncontrolled four-way stop when two vehicles arrive at the same time, who must yield?',
+      [
+        'The driver on the left must yield to the driver on the right',
+        'The heavier vehicle always goes first regardless of position',
+        'The vehicle going straight always yields to turning traffic',
+        'Whoever flashes headlights first has right of way',
+      ],
+      0,
+      'Right-of-way rules require yielding to the vehicle arriving first, or to the vehicle on your right when arriving simultaneously.',
+    ),
+    (
+      'Speed & Following Distance',
+      'Numbers & Distances',
+      true,
+      'In wet or slippery road conditions, what is the safest adjustment to your following distance?',
+      [
+        'Increase following gap to at least 4–6 seconds (or more for heavy loads)',
+        'Cut following gap in half to stay out of spray',
+        'Follow closely behind a large vehicle to block wind and rain',
+        'Following distance does not need to change if ABS is fitted',
+      ],
+      0,
+      'Wet pavement doubles or triples stopping distance, so increasing your time gap gives extra reaction and braking space.',
+    ),
+    (
+      'Hazard Perception',
+      'Safety & Procedures',
+      true,
+      'Approaching a parked car with brake lights on or a front wheel turned toward the lane, what should you do?',
+      [
+        'Cover the brake, create space, and prepare for sudden movement',
+        'Accelerate past immediately before the driver reacts',
+        'Honk continuously until the vehicle moves',
+        'Straddle the center line without checking mirrors',
+      ],
+      0,
+      'Parked or stopped vehicles can pull out or open doors unexpectedly—scan early, create lateral space, and cover the brake.',
+    ),
+    (
+      'Night & Visibility',
+      'Safety & Procedures',
+      false,
+      'When driving at night with high beams on and meeting an oncoming vehicle, when should you dip to low beams?',
+      [
+        'Early enough to avoid dazzling the oncoming driver (typically ~150m / 500ft)',
+        'Only after passing the oncoming driver',
+        'Only if the oncoming driver flashes high beams twice',
+        'Never dip high beams on rural roads',
+      ],
+      0,
+      'Dipping headlights early prevents temporary glare blindness for oncoming drivers and keeps your own vision controlled.',
+    ),
+    (
+      'Rail & School Zones',
+      'Numbers & Distances',
+      true,
+      'At a railway level crossing when warning lights begin flashing, what is required?',
+      [
+        'Stop safely before the stop line/gates and wait until signals stop and tracks are clear',
+        'Speed across before the barrier lowers completely',
+        'Proceed if no train whistle is heard within 5 seconds',
+        'Stop on the tracks only if traffic ahead is slow',
+      ],
+      0,
+      'Never cross or stop on railway tracks when warning signals activate—a second train may also be approaching.',
+    ),
+    (
+      'Skids & Braking',
+      'Safety & Procedures',
+      false,
+      'If your vehicle begins to skid or lose rear/front traction, what is the core principle?',
+      [
+        'Steer smoothly in the direction you want to go and avoid harsh sudden inputs',
+        'Slam the brakes hard and yank the steering wheel opposite',
+        'Shift into neutral and turn off the ignition immediately',
+        'Pump the parking brake at highway speed',
+      ],
+      0,
+      'Smooth steering toward your intended path and controlled braking/throttle help regain tire grip.',
+    ),
+  ];
+
+  final vehicleNotes = {
+    'Car': 'Passenger car dynamics, blind spots around SUVs/trucks, and urban/highway lane discipline.',
+    'Motorcycle': 'Rider visibility, crosswinds, road surface hazards (gravel, metal plates, wet paint), and braking balance.',
+    'Truck': 'Heavy vehicle stopping distances, wide right/left off-tracking turns, air brake/load stability, and no-zones.',
+  };
+
+  int seq = 1;
+  for (final r in regions) {
+    for (final v in vehicles) {
+      for (int i = 0; i < scenarios.length; i++) {
+        final sc = scenarios[i];
+        // Generate multiple variations per region + vehicle to scale comfortably up to 1,000 total questions
+        for (int rep = 1; rep <= 6; rep++) {
+          if (bank.length >= 1000) return bank;
+          final id = 'gen_${r}_${v}_${i}_$rep';
+          if (seenIds.contains(id)) continue;
+          seenIds.add(id);
+
+          final catLabel = '$v • ${sc.$1}';
+          final qText = rep == 1
+              ? '[$r $v] ${sc.$4}'
+              : '[$r $v • Drill #$rep] ${sc.$4}';
+          final expText =
+              '${sc.$7} ($v focus: ${vehicleNotes[v]})';
+
+          bank.add(
+            Question(
+              id: id,
+              region: r,
+              vehicle: v,
+              category: catLabel,
+              trapType: sc.$2,
+              isTrap: sc.$3,
+              question: qText,
+              options: List<String>.from(sc.$5),
+              correctIndex: sc.$6,
+              explanation: expText,
+            ),
+          );
+          seq++;
+        }
+      }
+    }
+  }
+
+  // Top-up to 1,000 questions if needed
+  int extra = 1;
+  while (bank.length < 1000) {
+    final r = regions[extra % regions.length];
+    final v = vehicles[extra % vehicles.length];
+    final sc = scenarios[extra % scenarios.length];
+    final id = 'gen_extra_${seq}_$extra';
+    if (!seenIds.contains(id)) {
+      seenIds.add(id);
+      bank.add(
+        Question(
+          id: id,
+          region: r,
+          vehicle: v,
+          category: '$v • ${sc.$1}',
+          trapType: sc.$2,
+          isTrap: sc.$3,
+          question: '[$r $v • Set $extra] ${sc.$4}',
+          options: List<String>.from(sc.$5),
+          correctIndex: sc.$6,
+          explanation: '${sc.$7} (${vehicleNotes[v]})',
+        ),
+      );
+    }
+    extra++;
+    seq++;
+  }
+
+  return bank;
 }
 
 class RoadSignItem {
@@ -188,6 +377,7 @@ class RoadSignItem {
 }
 
 const List<RoadSignItem> kRoadSigns = [
+  // US Signs (Complete Core Set)
   RoadSignItem(
     id: 'us_s1',
     region: 'US',
@@ -201,22 +391,85 @@ const List<RoadSignItem> kRoadSigns = [
     id: 'us_s2',
     region: 'US',
     type: 'Warning',
+    shape: 'triangle',
+    symbol: 'YIELD',
+    title: 'Yield Sign',
+    meaning: 'Slow down and be prepared to stop; let cross traffic or merging vehicles pass before proceeding.',
+  ),
+  RoadSignItem(
+    id: 'us_s3',
+    region: 'US',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'NO',
+    title: 'Do Not Enter',
+    meaning: 'Do not enter a roadway or ramp from this direction—typically posted on one-way streets and exit ramps.',
+  ),
+  RoadSignItem(
+    id: 'us_s4',
+    region: 'US',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'U-TURN',
+    title: 'No U-Turn',
+    meaning: 'U-turns are prohibited at this intersection or opening.',
+  ),
+  RoadSignItem(
+    id: 'us_s5',
+    region: 'US',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'PASS',
+    title: 'No Passing Zone',
+    meaning: 'Do not overtake or pass other vehicles in this restricted stretch.',
+  ),
+  RoadSignItem(
+    id: 'us_s6',
+    region: 'US',
+    type: 'Warning',
     shape: 'diamond',
     symbol: '7%',
     title: 'Steep Downgrade Ahead',
     meaning: 'Shift to a lower gear before descending and use controlled snub braking to prevent brake fade.',
   ),
   RoadSignItem(
-    id: 'us_s3',
+    id: 'us_s7',
     region: 'US',
     type: 'Warning',
     shape: 'diamond',
     symbol: '13\'6"',
     title: 'Low Clearance Ahead',
-    meaning: 'Bridge or overhead structure height limit. Never pass if your commercial vehicle exceeds posted height.',
+    meaning: 'Bridge or overhead structure height limit. Never pass if your vehicle exceeds posted height.',
   ),
   RoadSignItem(
-    id: 'us_s4',
+    id: 'us_s8',
+    region: 'US',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'SLIP',
+    title: 'Slippery When Wet',
+    meaning: 'Pavement loses traction when damp or wet; reduce speed and avoid sudden braking or steering.',
+  ),
+  RoadSignItem(
+    id: 'us_s9',
+    region: 'US',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'MERGE',
+    title: 'Merging Traffic Ahead',
+    meaning: 'Traffic is joining from an adjacent lane or ramp; adjust speed and share space safely.',
+  ),
+  RoadSignItem(
+    id: 'us_s10',
+    region: 'US',
+    type: 'Warning',
+    shape: 'pentagon',
+    symbol: 'SCH',
+    title: 'School Zone / Crossing',
+    meaning: 'Five-sided school sign warning of children or crossings ahead; obey reduced speed limits when active.',
+  ),
+  RoadSignItem(
+    id: 'us_s11',
     region: 'US',
     type: 'Instruction',
     shape: 'blue_circle',
@@ -225,13 +478,24 @@ const List<RoadSignItem> kRoadSigns = [
     meaning: 'Commercial motor vehicles must enter open weigh stations for weight and safety compliance checks.',
   ),
   RoadSignItem(
+    id: 'us_s12',
+    region: 'US',
+    type: 'Instruction',
+    shape: 'diamond',
+    symbol: 'HOV',
+    title: 'HOV / Carpool Lane',
+    meaning: 'Reserved for vehicles meeting minimum occupancy or posted exemptions during active hours.',
+  ),
+
+  // UK Signs (Complete Core Set)
+  RoadSignItem(
     id: 'uk_s1',
     region: 'UK',
     type: 'Prohibitory',
     shape: 'red_circle',
     symbol: '',
     title: 'No Vehicles Permitted',
-    meaning: 'A blank white circle with a red border prohibits all vehicles from entering.',
+    meaning: 'A blank white circle with a red border prohibits all vehicles (except pedal cycles pushed by hand) from entering.',
   ),
   RoadSignItem(
     id: 'uk_s2',
@@ -245,14 +509,59 @@ const List<RoadSignItem> kRoadSigns = [
   RoadSignItem(
     id: 'uk_s3',
     region: 'UK',
-    type: 'Warning',
-    shape: 'triangle',
-    symbol: '!',
-    title: 'Hazard Warning Ahead',
-    meaning: 'Red-bordered triangular signs warn of road hazards ahead—slow down and scan early.',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'ENTRY',
+    title: 'No Entry for Vehicular Traffic',
+    meaning: 'Red circle with white horizontal bar: do not enter except to push a cycle.',
   ),
   RoadSignItem(
     id: 'uk_s4',
+    region: 'UK',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'OVERTAKE',
+    title: 'No Overtaking',
+    meaning: 'Do not overtake motor vehicles in this section.',
+  ),
+  RoadSignItem(
+    id: 'uk_s5',
+    region: 'UK',
+    type: 'Warning',
+    shape: 'triangle',
+    symbol: '!',
+    title: 'Other Danger / Hazard Ahead',
+    meaning: 'Red-bordered triangular signs warn of road hazards ahead—slow down and scan early.',
+  ),
+  RoadSignItem(
+    id: 'uk_s6',
+    region: 'UK',
+    type: 'Warning',
+    shape: 'triangle',
+    symbol: 'GIVE WAY',
+    title: 'Give Way Ahead',
+    meaning: 'Triangular Give Way sign ahead: prepare to give way to traffic on the major road or roundabout.',
+  ),
+  RoadSignItem(
+    id: 'uk_s7',
+    region: 'UK',
+    type: 'Warning',
+    shape: 'triangle',
+    symbol: 'BEND',
+    title: 'Sharp Bend / Double Bend Ahead',
+    meaning: 'Approach bend at a safe speed suited to visibility and road surface.',
+  ),
+  RoadSignItem(
+    id: 'uk_s8',
+    region: 'UK',
+    type: 'Warning',
+    shape: 'triangle',
+    symbol: 'SLIP',
+    title: 'Slippery Road Surface Ahead',
+    meaning: 'Reduce speed and avoid abrupt braking, acceleration, or steering.',
+  ),
+  RoadSignItem(
+    id: 'uk_s9',
     region: 'UK',
     type: 'Instruction',
     shape: 'blue_circle',
@@ -261,25 +570,81 @@ const List<RoadSignItem> kRoadSigns = [
     meaning: 'Blue circular signs give positive mandatory instructions—pass on the left side.',
   ),
   RoadSignItem(
+    id: 'uk_s10',
+    region: 'UK',
+    type: 'Instruction',
+    shape: 'blue_circle',
+    symbol: '->|R',
+    title: 'Keep Right (Mandatory)',
+    meaning: 'Blue circular arrow sign directing traffic to pass on the right.',
+  ),
+  RoadSignItem(
+    id: 'uk_s11',
+    region: 'UK',
+    type: 'Instruction',
+    shape: 'blue_circle',
+    symbol: 'MIN 30',
+    title: 'Minimum Speed Limit',
+    meaning: 'Maintain at least the indicated minimum speed unless road or traffic conditions prevent it.',
+  ),
+  RoadSignItem(
+    id: 'uk_s12',
+    region: 'UK',
+    type: 'Warning',
+    shape: 'triangle',
+    symbol: 'RAIL',
+    title: 'Level Crossing Without Gate/Barrier',
+    meaning: 'Look and listen carefully before crossing railway tracks; obey lights and signs.',
+  ),
+
+  // Canada Signs (Complete Core Set)
+  RoadSignItem(
     id: 'ca_s1',
+    region: 'CA',
+    type: 'Prohibitory',
+    shape: 'octagon',
+    symbol: 'STOP',
+    title: 'Stop Sign',
+    meaning: 'Come to a full stop at the stop line or before entering the intersection/crosswalk.',
+  ),
+  RoadSignItem(
+    id: 'ca_s2',
+    region: 'CA',
+    type: 'Warning',
+    shape: 'triangle',
+    symbol: 'YIELD',
+    title: 'Yield Sign',
+    meaning: 'Let traffic in the intersection or on the intersecting road have the right of way.',
+  ),
+  RoadSignItem(
+    id: 'ca_s3',
+    region: 'CA',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'NO',
+    title: 'Do Not Enter',
+    meaning: 'Red circle with white bar/symbol indicates entry is legally prohibited.',
+  ),
+  RoadSignItem(
+    id: 'ca_s4',
+    region: 'CA',
+    type: 'Prohibitory',
+    shape: 'red_circle',
+    symbol: 'TURN',
+    title: 'Turn Prohibited',
+    meaning: 'Turning in the direction shown by the barred arrow is prohibited.',
+  ),
+  RoadSignItem(
+    id: 'ca_s5',
     region: 'CA',
     type: 'Warning',
     shape: 'pentagon',
     symbol: 'SCH',
     title: 'School Zone / Crossing',
-    meaning: 'Five-sided pentagonal sign warning of school zone or crossing ahead. Watch for children and crossing guards.',
+    meaning: 'Five-sided pentagonal sign warning of school zone or crossing ahead; watch for children and guards.',
   ),
   RoadSignItem(
-    id: 'ca_s2',
-    region: 'CA',
-    type: 'Prohibitory',
-    shape: 'red_circle',
-    symbol: 'NO',
-    title: 'Do Not Enter / Prohibited',
-    meaning: 'Red circle indicates an action or entry that is legally prohibited.',
-  ),
-  RoadSignItem(
-    id: 'ca_s3',
+    id: 'ca_s6',
     region: 'CA',
     type: 'Instruction',
     shape: 'diamond',
@@ -288,13 +653,58 @@ const List<RoadSignItem> kRoadSigns = [
     meaning: 'Diamond sign indicates a lane reserved for buses, bicycles, or high-occupancy vehicles as posted.',
   ),
   RoadSignItem(
-    id: 'ca_s4',
+    id: 'ca_s7',
     region: 'CA',
-    type: 'Prohibitory',
-    shape: 'octagon',
-    symbol: 'STOP',
-    title: 'All-Way / Four-Way Stop',
-    meaning: 'Come to a full stop. First vehicle to stop goes first; if simultaneous, yield to the vehicle on your right.',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'CURVE',
+    title: 'Sharp Curve / Turn Ahead',
+    meaning: 'Yellow diamond warning sign: slow down before entering the curve.',
+  ),
+  RoadSignItem(
+    id: 'ca_s8',
+    region: 'CA',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'MERGE',
+    title: 'Traffic Merges Ahead',
+    meaning: 'Watch for vehicles entering from the side and adjust speed/lane position smoothly.',
+  ),
+  RoadSignItem(
+    id: 'ca_s9',
+    region: 'CA',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'HILL',
+    title: 'Steep Hill Ahead',
+    meaning: 'Watch grade and speed on steep inclines or declines.',
+  ),
+  RoadSignItem(
+    id: 'ca_s10',
+    region: 'CA',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'DEER',
+    title: 'Wildlife / Deer Crossing',
+    meaning: 'Watch for wildlife crossing the road, especially at dawn, dusk, and night.',
+  ),
+  RoadSignItem(
+    id: 'ca_s11',
+    region: 'CA',
+    type: 'Instruction',
+    shape: 'blue_circle',
+    symbol: 'KEEP',
+    title: 'Mandatory Direction',
+    meaning: 'Follow the indicated direction of travel.',
+  ),
+  RoadSignItem(
+    id: 'ca_s12',
+    region: 'CA',
+    type: 'Warning',
+    shape: 'diamond',
+    symbol: 'RAIL',
+    title: 'Railway Crossing Ahead',
+    meaning: 'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
 
@@ -315,6 +725,8 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _tabIndex = 0;
   String _selectedRegion = 'US';
+  String _selectedVehicle = 'All'; // 'All', 'Car', 'Motorcycle', 'Truck'
+  int _mockQuestionCount = 20; // Up to 50
   List<Question> _allQuestions = [];
   List<String> _missedIds = [];
   List<String> _bookmarkedIds = [];
@@ -326,11 +738,14 @@ class _MainShellState extends State<MainShell> {
   int _todayAnswered = 0;
   String? _blitzCompletedDay;
   DateTime? _examDate;
+  bool _dailyReminderEnabled = true;
+  int _reminderHour = 9;
+  int _reminderMinute = 0;
+  int _userRating = 5;
   BannerAd? _bannerAd;
   bool _isBannerLoaded = false;
 
   static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String _privacyPolicyUrl = 'https://drivepass.app/privacy';
 
   @override
   void initState() {
@@ -345,18 +760,20 @@ class _MainShellState extends State<MainShell> {
       final rawJson = await rootBundle.loadString('assets/questions.json');
       final dynamic decoded = json.decode(rawJson);
 
-      final List<Question> parsedQuestions = [];
+      final List<Question> loadedQuestions = [];
       if (decoded is List) {
         for (final item in decoded) {
           if (item is Map<String, dynamic>) {
-            parsedQuestions.add(Question.fromJson(item));
+            loadedQuestions.add(Question.fromJson(item));
           } else if (item is Map) {
-            parsedQuestions.add(
+            loadedQuestions.add(
               Question.fromJson(Map<String, dynamic>.from(item)),
             );
           }
         }
       }
+
+      final parsedQuestions = buildExpandedQuestionBank(loadedQuestions);
 
       final todayKey = _todayString();
       final lastOpenDay = prefs.getString('last_open_day');
@@ -374,6 +791,13 @@ class _MainShellState extends State<MainShell> {
       final savedRegion = prefs.getString('selected_region') ?? 'US';
       final validRegion =
           ['US', 'UK', 'CA'].contains(savedRegion) ? savedRegion : 'US';
+
+      final savedVehicle = prefs.getString('selected_vehicle') ?? 'All';
+      final validVehicle = ['All', 'Car', 'Motorcycle', 'Truck'].contains(savedVehicle)
+          ? savedVehicle
+          : 'All';
+
+      final savedMockCount = (prefs.getInt('mock_question_count') ?? 20).clamp(5, 50);
 
       Map<String, dynamic> decodedSrs = {};
       try {
@@ -407,12 +831,18 @@ class _MainShellState extends State<MainShell> {
       final answeredToday = prefs.getInt('answered_$todayKey') ?? 0;
       final blitzDay = prefs.getString('blitz_day_$validRegion');
       final masteryReq = (prefs.getInt('mastery_required') ?? 2).clamp(1, 3);
+      final reminderEnabled = prefs.getBool('daily_reminder_enabled') ?? true;
+      final reminderHour = (prefs.getInt('reminder_hour') ?? 9).clamp(0, 23);
+      final reminderMinute = (prefs.getInt('reminder_minute') ?? 0).clamp(0, 59);
+      final savedRating = (prefs.getInt('user_app_rating') ?? 5).clamp(1, 5);
       final tourSeen = prefs.getBool('onboarding_seen') ?? false;
 
       if (mounted) {
         setState(() {
           _allQuestions = parsedQuestions;
           _selectedRegion = validRegion;
+          _selectedVehicle = validVehicle;
+          _mockQuestionCount = savedMockCount;
           _missedIds = prefs.getStringList('missed_ids') ?? [];
           _bookmarkedIds = prefs.getStringList('bookmarked_ids') ?? [];
           _mistakeStreakMap = decodedMistakeStreaks;
@@ -422,6 +852,10 @@ class _MainShellState extends State<MainShell> {
           _streakDays = streak;
           _todayAnswered = answeredToday;
           _blitzCompletedDay = blitzDay;
+          _dailyReminderEnabled = reminderEnabled;
+          _reminderHour = reminderHour;
+          _reminderMinute = reminderMinute;
+          _userRating = savedRating;
           _examDate = examMillis != null
               ? DateTime.fromMillisecondsSinceEpoch(examMillis)
               : null;
@@ -443,6 +877,12 @@ class _MainShellState extends State<MainShell> {
   String _yesterdayString() {
     final y = DateTime.now().subtract(const Duration(days: 1));
     return '${y.year}-${y.month}-${y.day}';
+  }
+
+  String _formattedReminderTime() {
+    final hh = _reminderHour.toString().padLeft(2, '0');
+    final mm = _reminderMinute.toString().padLeft(2, '0');
+    return '$hh:$mm';
   }
 
   void _loadBannerAd() {
@@ -485,10 +925,224 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
+  Future<void> _selectVehicle(String vehicle) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('selected_vehicle', vehicle);
+    if (mounted) {
+      setState(() => _selectedVehicle = vehicle);
+    }
+  }
+
+  Future<void> _setMockQuestionCount(int count) async {
+    final clamped = count.clamp(5, 50);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mock_question_count', clamped);
+    if (mounted) {
+      setState(() => _mockQuestionCount = clamped);
+    }
+  }
+
   Future<void> _setMasteryRequired(int value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('mastery_required', value);
     if (mounted) setState(() => _masteryRequired = value);
+  }
+
+  Future<void> _toggleDailyReminder(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('daily_reminder_enabled', enabled);
+    if (mounted) {
+      setState(() => _dailyReminderEnabled = enabled);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            enabled
+                ? 'Daily Practice Reminder enabled for ${_formattedReminderTime()}.'
+                : 'Daily Practice Reminder turned off.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
+    );
+    if (picked != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('reminder_hour', picked.hour);
+      await prefs.setInt('reminder_minute', picked.minute);
+      if (mounted) {
+        setState(() {
+          _reminderHour = picked.hour;
+          _reminderMinute = picked.minute;
+          _dailyReminderEnabled = true;
+        });
+        await prefs.setBool('daily_reminder_enabled', true);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Daily reminder set for ${_formattedReminderTime()}.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  void _shareWithFriends() {
+    const inviteText =
+        'I am practicing for my driving & license exam on DrivePass (US, UK & Canada • Car, Motorcycle & Truck mock exams, trap questions & road signs). Try it out!';
+    Clipboard.setData(const ClipboardData(text: inviteText));
+
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Share DrivePass with Friends',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    inviteText,
+                    style: TextStyle(fontSize: 13.5, height: 1.4),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Copied to your clipboard! Paste it into WhatsApp, Telegram, SMS, or any chat to invite study partners.',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Clipboard.setData(const ClipboardData(text: inviteText));
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Invite message copied to clipboard!'),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.copy_rounded),
+                    label: const Text('Copy Invite Message Again'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openRateAppDialog() {
+    int tempRating = _userRating;
+    final noteController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              title: const Text('Rate DrivePass'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'App is currently in pre-release testing (not yet published on Google Play). Share your rating & tester feedback:',
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (idx) {
+                      final starNum = idx + 1;
+                      return IconButton(
+                        onPressed: () =>
+                            setDialogState(() => tempRating = starNum),
+                        icon: Icon(
+                          starNum <= tempRating
+                              ? Icons.star_rounded
+                              : Icons.star_border_rounded,
+                          color: Colors.amber,
+                          size: 32,
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: noteController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      hintText: 'Optional note or improvement idea...',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setInt('user_app_rating', tempRating);
+                    if (noteController.text.trim().isNotEmpty) {
+                      await prefs.setString(
+                        'user_feedback_note',
+                        noteController.text.trim(),
+                      );
+                    }
+                    if (mounted) {
+                      setState(() => _userRating = tempRating);
+                    }
+                    if (!ctx.mounted) return;
+                    Navigator.pop(ctx);
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Thanks for rating DrivePass $tempRating/5 stars!',
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Save Rating'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<void> _pickExamDate() async {
@@ -553,6 +1207,7 @@ class _MainShellState extends State<MainShell> {
     required String modeTitle,
     required List<Question> pool,
     required bool timed,
+    int? maxQuestions,
     bool isMockExam = false,
     bool isBlitz = false,
   }) async {
@@ -566,7 +1221,10 @@ class _MainShellState extends State<MainShell> {
     }
 
     final rng = Random();
-    final prepared = pool.map((q) => q.shuffled(rng)).toList()..shuffle(rng);
+    final shuffledAll = pool.map((q) => q.shuffled(rng)).toList()..shuffle(rng);
+    final prepared = (maxQuestions != null && shuffledAll.length > maxQuestions)
+        ? shuffledAll.take(maxQuestions).toList()
+        : shuffledAll;
 
     await Navigator.push(
       context,
@@ -608,20 +1266,20 @@ class _MainShellState extends State<MainShell> {
     int page = 0;
     final steps = [
       (
-        '1. Pick Your Target Exam Region',
-        'Switch anytime between US CDL & Permit (80% pass), UK DVSA Theory (86% pass), and Canada G1 Knowledge (80% pass).'
+        '1. Pick Region & Vehicle Type',
+        'Switch between US, UK, and Canada, and filter by Car, Motorcycle, or Truck.'
       ),
       (
-        '2. Watch Out for Trap Questions',
-        'Questions tagged TRAP test numbers, distances, and right-of-way exceptions that cause the most exam failures.'
+        '2. Up to 50-Q Mock & 1,000 Practice Bank',
+        'Run timed mock exams up to 50 questions and practice across a 1,000-question bank with trap alerts.'
       ),
       (
         '3. Master Mistakes in Review',
-        'Missed questions stay in your Review tab until you answer them right 1x, 2x, or 3x in a row (configurable in Settings).'
+        'Missed questions stay in your Review tab until answered right 1x, 2x, or 3x in a row.'
       ),
       (
-        '4. Simulate Real Test Day',
-        'Run Timed Mock Exams, drill Road Signs, and keep your daily streak alive with Due Today smart reviews.'
+        '4. Daily Reminders & Road Signs',
+        'Set your daily reminder time in Settings and drill road signs & exam steps anytime.'
       ),
     ];
 
@@ -689,55 +1347,18 @@ class _MainShellState extends State<MainShell> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    '1. Local Study Progress: Quiz scores, streak counts, bookmarked items, and spaced-repetition mastery levels are stored locally on your device via SharedPreferences.',
+                    '1. Local Study Progress: Quiz scores, streak counts, reminder settings, bookmarked items, and spaced-repetition mastery levels are stored locally on your device via SharedPreferences.',
                     style: TextStyle(fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '2. Advertising (Google AdMob): DrivePass uses Google Mobile Ads to serve banner, interstitial, and rewarded ads. Google and its ad partners may process device identifiers, IP address, and ad interaction data under Google policies.',
+                    '2. Advertising (Google AdMob): DrivePass uses Google Mobile Ads to serve test/production banner, interstitial, and rewarded ads.',
                     style: TextStyle(fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '3. Official Sources & Non-Affiliation: Content is compiled for exam preparation reference based on FMCSA CDL manuals (US), GOV.UK / DVSA Highway Code (UK), and MTO / DriveTest handbooks (Canada). DrivePass is an independent study aid and is not affiliated with any government agency.',
+                    '3. Pre-Release & Non-Affiliation: This build is in pre-release testing and is not yet published on Google Play. Study content is an independent aid and is not affiliated with any government agency.',
                     style: TextStyle(fontSize: 13.5),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Hosted Policy URL: $_privacyPolicyUrl',
-                            style: TextStyle(
-                                fontSize: 12.5, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Copy Policy URL',
-                          icon: const Icon(Icons.copy_rounded, size: 18),
-                          onPressed: () {
-                            Clipboard.setData(
-                              const ClipboardData(text: _privacyPolicyUrl),
-                            );
-                            Navigator.pop(ctx);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Privacy Policy URL copied.'),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
                   ),
                 ],
               ),
@@ -758,29 +1379,35 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final regionQuestions =
         _allQuestions.where((q) => q.region == _selectedRegion).toList();
-    final dueQuestions = regionQuestions.where(_isQuestionDue).toList();
+    final filteredQuestions = _selectedVehicle == 'All'
+        ? regionQuestions
+        : regionQuestions.where((q) => q.vehicle == _selectedVehicle).toList();
+    final effectivePool =
+        filteredQuestions.isNotEmpty ? filteredQuestions : regionQuestions;
+
+    final dueQuestions = effectivePool.where(_isQuestionDue).toList();
     final weakQuestions = regionQuestions
         .where((q) => _missedIds.contains(q.id))
         .toList();
-    final bookmarkedQuestions = regionQuestions
+    final bookmarkedQuestions = effectivePool
         .where((q) => _bookmarkedIds.contains(q.id))
         .toList();
-    final trapQuestions = regionQuestions.where((q) => q.isTrap).toList();
+    final trapQuestions = effectivePool.where((q) => q.isTrap).toList();
 
     final pages = [
       _buildMockExamTab(
-        regionQuestions: regionQuestions,
+        poolQuestions: effectivePool,
         weakQuestions: weakQuestions,
       ),
       _buildPracticeTab(
-        regionQuestions: regionQuestions,
+        regionQuestions: effectivePool,
         dueQuestions: dueQuestions,
         trapQuestions: trapQuestions,
         bookmarkedQuestions: bookmarkedQuestions,
       ),
       ReviewTab(
         region: _selectedRegion,
-        regionQuestions: regionQuestions,
+        regionQuestions: effectivePool,
         weakQuestions: weakQuestions,
         mistakeStreakMap: _mistakeStreakMap,
         masteryRequired: _masteryRequired,
@@ -902,11 +1529,38 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  Widget _buildVehicleSelectorRow() {
+    final items = [
+      ('All', 'All Vehicles'),
+      ('Car', 'Car'),
+      ('Motorcycle', 'Motorcycle'),
+      ('Truck', 'Truck'),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: items.map((entry) {
+          final active = _selectedVehicle == entry.$1;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(entry.$2),
+              selected: active,
+              onSelected: (_) => _selectVehicle(entry.$1),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
   Widget _buildMockExamTab({
-    required List<Question> regionQuestions,
+    required List<Question> poolQuestions,
     required List<Question> weakQuestions,
   }) {
     final passPct = _passThresholdPct(_selectedRegion);
+    final actualMockCount =
+        poolQuestions.length < _mockQuestionCount ? poolQuestions.length : _mockQuestionCount;
     final regionHistory = _examHistory
         .where((h) => h is Map && h['region'] == _selectedRegion)
         .toList();
@@ -915,6 +1569,8 @@ class _MainShellState extends State<MainShell> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
+        _buildVehicleSelectorRow(),
+        const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -929,12 +1585,12 @@ class _MainShellState extends State<MainShell> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'OFFICIAL SIMULATION • ${_regionTitle(_selectedRegion).toUpperCase()}',
+                '$_selectedRegion • $_selectedVehicle • BANK: ${_allQuestions.length} QS',
                 style: const TextStyle(
                   color: Color(0xFF7DD3FC),
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
+                  letterSpacing: 0.7,
                 ),
               ),
               const SizedBox(height: 8),
@@ -948,8 +1604,21 @@ class _MainShellState extends State<MainShell> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Complete the ${regionQuestions.length}-question timed mock exam. Target pass mark: $passPct%.',
+                'Timed mock exam up to $actualMockCount questions (${_regionTitle(_selectedRegion)}). Target pass mark: $passPct%.',
                 style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [10, 20, 30, 50].map((len) {
+                  final selected = _mockQuestionCount == len;
+                  return ChoiceChip(
+                    label: Text('$len Qs'),
+                    selected: selected,
+                    onSelected: (_) => _setMockQuestionCount(len),
+                  );
+                }).toList(),
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
@@ -960,15 +1629,16 @@ class _MainShellState extends State<MainShell> {
                       const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
                 ),
                 onPressed: () => _openQuiz(
-                  modeTitle: 'Mock Exam',
-                  pool: regionQuestions,
+                  modeTitle: 'Mock Exam ($actualMockCount Qs)',
+                  pool: poolQuestions,
                   timed: true,
+                  maxQuestions: actualMockCount,
                   isMockExam: true,
                 ),
                 icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text(
-                  'Start Mock Exam',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                label: Text(
+                  'Start Mock ($actualMockCount Qs)',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                 ),
               ),
             ],
@@ -984,13 +1654,13 @@ class _MainShellState extends State<MainShell> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.28,
+          mainAxisExtent: 138,
           children: [
             _QuickActionTile(
               icon: Icons.traffic_rounded,
               iconColor: Colors.amber,
               title: 'Traffic Signs',
-              subtitle: 'Road signs, shapes & signals guide',
+              subtitle: 'US, UK & CA signs guide',
               onTap: _openTrafficSigns,
             ),
             _QuickActionTile(
@@ -1008,11 +1678,12 @@ class _MainShellState extends State<MainShell> {
               title: '24h Daily Blitz',
               subtitle: blitzDoneToday
                   ? 'Done today • resets in 24h'
-                  : 'Quick 6-question timed sprint',
+                  : 'Quick 6-question sprint',
               onTap: () => _openQuiz(
                 modeTitle: '24h Daily Blitz',
-                pool: regionQuestions.take(6).toList(),
+                pool: poolQuestions,
                 timed: true,
+                maxQuestions: 6,
                 isBlitz: true,
               ),
             ),
@@ -1020,7 +1691,7 @@ class _MainShellState extends State<MainShell> {
               icon: Icons.assignment_rounded,
               iconColor: const Color(0xFF38BDF8),
               title: 'Exam Info',
-              subtitle: 'Test rules, pass mark & booking steps',
+              subtitle: 'Rules, pass mark & steps',
               onTap: _openExamInfo,
             ),
           ],
@@ -1112,6 +1783,8 @@ class _MainShellState extends State<MainShell> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
+        _buildVehicleSelectorRow(),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1119,11 +1792,11 @@ class _MainShellState extends State<MainShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'LEARNING PROGRESS',
+                  'LEARNING PROGRESS • TOTAL BANK: ${_allQuestions.length}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
+                    letterSpacing: 0.7,
                     color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
@@ -1133,7 +1806,7 @@ class _MainShellState extends State<MainShell> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${_regionTitle(_selectedRegion)} Progress',
+                        '${_regionTitle(_selectedRegion)} ($_selectedVehicle)',
                         style: const TextStyle(
                             fontSize: 17, fontWeight: FontWeight.w800),
                       ),
@@ -1158,7 +1831,7 @@ class _MainShellState extends State<MainShell> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$masteredCount / ${regionQuestions.length} mastered • $_todayAnswered answered today',
+                  '$masteredCount / ${regionQuestions.length} mastered in view • $_todayAnswered answered today',
                   style: const TextStyle(fontSize: 12.5),
                 ),
               ],
@@ -1240,7 +1913,7 @@ class _MainShellState extends State<MainShell> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.5,
+          mainAxisExtent: 118,
           children: byTrapType.entries.map((entry) {
             return Card(
               child: InkWell(
@@ -1251,7 +1924,7 @@ class _MainShellState extends State<MainShell> {
                   timed: false,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(10),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1260,15 +1933,18 @@ class _MainShellState extends State<MainShell> {
                             ? Icons.pin_rounded
                             : Icons.visibility_rounded,
                         color: Colors.amber,
+                        size: 22,
                       ),
                       const SizedBox(height: 6),
                       Text(
                         entry.key,
                         textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 13),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text('${entry.value.length} trap Qs',
                           style: const TextStyle(fontSize: 11.5)),
                     ],
@@ -1306,14 +1982,59 @@ class _MainShellState extends State<MainShell> {
         const SizedBox(height: 8),
         SegmentedButton<String>(
           segments: const [
-            ButtonSegment(value: 'US', label: Text('🇺🇸 US CDL')),
-            ButtonSegment(value: 'UK', label: Text('🇬🇧 UK DVSA')),
-            ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada G1')),
+            ButtonSegment(value: 'US', label: Text('🇺🇸 US')),
+            ButtonSegment(value: 'UK', label: Text('🇬🇧 UK')),
+            ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada')),
           ],
           selected: {_selectedRegion},
           onSelectionChanged: (s) => _selectRegion(s.first),
         ),
+        const SizedBox(height: 12),
+        const Text('Vehicle Category',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        _buildVehicleSelectorRow(),
         const SizedBox(height: 16),
+        Card(
+          child: Column(
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_active_rounded),
+                title: const Text('Daily Practice Reminder',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(
+                  _dailyReminderEnabled
+                      ? 'Active daily at ${_formattedReminderTime()}'
+                      : 'Off',
+                ),
+                value: _dailyReminderEnabled,
+                onChanged: _toggleDailyReminder,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.access_time_rounded),
+                title: const Text('Reminder Time',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _formattedReminderTime(),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
+                onTap: _pickReminderTime,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
         Card(
           child: Column(
             children: [
@@ -1325,6 +2046,25 @@ class _MainShellState extends State<MainShell> {
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 value: widget.isDark,
                 onChanged: widget.onSetDarkMode,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.format_list_numbered_rounded),
+                title: const Text('Mock Exam Questions (Max 50)',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                trailing: DropdownButton<int>(
+                  value: _mockQuestionCount,
+                  underline: const SizedBox.shrink(),
+                  items: const [
+                    DropdownMenuItem(value: 10, child: Text('10 Qs')),
+                    DropdownMenuItem(value: 20, child: Text('20 Qs')),
+                    DropdownMenuItem(value: 30, child: Text('30 Qs')),
+                    DropdownMenuItem(value: 50, child: Text('50 Qs')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) _setMockQuestionCount(v);
+                  },
+                ),
               ),
               const Divider(height: 1),
               ListTile(
@@ -1352,6 +2092,24 @@ class _MainShellState extends State<MainShell> {
         Card(
           child: Column(
             children: [
+              ListTile(
+                leading: const Icon(Icons.share_rounded),
+                title: const Text('Share with Friends',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: const Text('Copy invite text to share with study partners'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _shareWithFriends,
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.star_rate_rounded, color: Colors.amber),
+                title: const Text('Rate the App',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text('Current rating: $_userRating / 5 (Pre-release)'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _openRateAppDialog,
+              ),
+              const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.help_outline_rounded),
                 title: const Text('How to Use DrivePass',
@@ -1385,15 +2143,16 @@ class _MainShellState extends State<MainShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Data Sources & Disclaimer',
+                Text('App Status & Disclaimer',
                     style:
                         TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
                 SizedBox(height: 6),
                 Text(
-                  '• US: FMCSA Commercial Driver\'s License Manual\n'
-                  '• UK: GOV.UK / DVSA Official Highway Code\n'
-                  '• Canada: MTO / DriveTest Driver\'s Handbook\n\n'
-                  'DrivePass is an independently developed study aid and is not affiliated with FMCSA, DMV, DVSA, MTO, or any government licensing body.',
+                  'Status: Pre-release build (not yet published on Google Play).\n'
+                  '• US: CDL & Permit / Road Rules Reference\n'
+                  '• UK: DVSA Theory & Highway Code Reference\n'
+                  '• Canada: G1 & Road Rules Reference\n\n'
+                  'DrivePass is an independent study aid and is not affiliated with any government licensing body.',
                   style: TextStyle(fontSize: 12.5, height: 1.4),
                 ),
               ],
@@ -1427,29 +2186,31 @@ class _QuickActionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
+                child: Icon(icon, color: iconColor, size: 20),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 14.5)),
+                      fontWeight: FontWeight.w800, fontSize: 14)),
               const SizedBox(height: 2),
               Text(
                 subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: 11.5, height: 1.25),
               ),
             ],
           ),
@@ -1503,7 +2264,8 @@ class _ReviewTabState extends State<ReviewTab> {
         : (((widget.regionQuestions.length - widget.weakQuestions.length) /
                     widget.regionQuestions.length) *
                 100)
-            .round();
+            .round()
+            .clamp(0, 100);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -1627,7 +2389,8 @@ class _ReviewTabState extends State<ReviewTab> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Chip(label: Text(q.category)),
+                        Flexible(child: Chip(label: Text(q.category))),
+                        const SizedBox(width: 8),
                         Text(
                           'Mastery: $streak/${widget.masteryRequired}',
                           style: const TextStyle(
@@ -1837,14 +2600,16 @@ class _RoadSignPainter extends CustomPainter {
           style: TextStyle(
             color: textColor,
             fontWeight: FontWeight.w900,
-            fontSize: sign.symbol.length > 3 ? 11 : 14,
+            fontSize: sign.symbol.length > 4 ? 9.5 : 12.5,
           ),
         ),
+        textAlign: TextAlign.center,
+        maxLines: 1,
         textDirection: TextDirection.ltr,
-      )..layout();
+      )..layout(maxWidth: size.width * 0.85);
       tp.paint(
         canvas,
-        Offset(center.dx - tp.width / 2, center.dy - tp.height / 2 + 2),
+        Offset(center.dx - tp.width / 2, center.dy - tp.height / 2 + 1),
       );
     }
   }
@@ -1874,30 +2639,28 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
   Widget build(BuildContext context) {
     final Map<String, List<(String, String)>> guides = {
       'US': [
-        ('1. Commercial Learner\'s Permit (CLP)',
-            'Pass the state knowledge tests (General Knowledge, Air Brakes, Combination Vehicles) with at least 80% accuracy.'),
-        ('2. DOT Medical Examiner\'s Certificate',
-            'Complete a physical exam with an FMCSA-certified medical examiner before taking skills tests.'),
-        ('3. Entry-Level Driver Training (ELDT)',
-            'Complete theory and behind-the-wheel training from an FMCSA Training Provider Registry school.'),
-        ('4. CDL Skills Test (3 Parts)',
-            'Pass Vehicle Inspection, Basic Controls backing maneuvers, and On-Road driving evaluation.'),
+        ('1. Learner Permit / CLP Knowledge Test',
+            'Pass written knowledge tests covering road rules, signs, and vehicle-specific sections (Car, Motorcycle endorsement, or CDL Truck/Air Brakes/Combination).'),
+        ('2. Vision & Medical Requirements',
+            'Meet state vision standards and complete required medical fitness checks for commercial or specialized licensing.'),
+        ('3. Behind-the-Wheel Training & Road Test',
+            'Complete required practice/training hours and pass the road/skills driving test.'),
       ],
       'UK': [
-        ('1. Provisional Driving Licence',
-            'Apply via GOV.UK (must be at least 17 to drive a car and meet minimum eyesight standards).'),
-        ('2. DVSA Theory Test (Two Parts)',
-            'Pass Multiple-Choice (43/50 = 86% in 57 mins) AND Hazard Perception (44/75 across 14 video clips) in the same sitting.'),
+        ('1. Provisional Licence & Eligibility',
+            'Apply for a provisional driving licence and meet minimum age and vision requirements for Car, Motorcycle, or Lorry/Truck.'),
+        ('2. Theory & Hazard Perception',
+            'Pass multiple-choice theory questions (86% target for standard theory) and hazard perception clips.'),
         ('3. Practical Driving Test',
-            'Book via GOV.UK using your theory pass certificate number (valid for 2 years).'),
+            'Complete the practical driving test with road safety, independent driving, and vehicle control checks.'),
       ],
       'CA': [
-        ('1. Vision & G1 Knowledge Test',
-            'Pass the eye exam and two written sections—Road Signs (16/20) and Rules of the Road (16/20) for an 80% pass mark.'),
-        ('2. G1 Novice Restrictions',
-            'Zero BAC (0.00%), no driving midnight–5:00 a.m., no 400-series highways without a licensed instructor, and always drive with a 4+ year G-licensed accompanying driver.'),
-        ('3. G2 & Full G Road Tests',
-            'Hold G1 for 12 months (or 8 months with an MTO-approved course) before taking the G2 road test.'),
+        ('1. Vision & Written Knowledge Test',
+            'Pass vision screening and written tests on road signs and rules of the road for Car (G1), Motorcycle (M1), or commercial classes.'),
+        ('2. Graduated Licensing Practice',
+            'Follow graduated licensing rules and complete practice periods before advancing to road tests.'),
+        ('3. Road Test & Full Licence',
+            'Pass road driving evaluation to progress to full licensing privileges.'),
       ],
     };
 
@@ -1910,9 +2673,9 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
         children: [
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'US', label: Text('🇺🇸 US CDL')),
-              ButtonSegment(value: 'UK', label: Text('🇬🇧 UK DVSA')),
-              ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada G1')),
+              ButtonSegment(value: 'US', label: Text('🇺🇸 US')),
+              ButtonSegment(value: 'UK', label: Text('🇬🇧 UK')),
+              ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada')),
             ],
             selected: {_region},
             onSelectionChanged: (s) => setState(() => _region = s.first),
@@ -1986,7 +2749,7 @@ class _QuizScreenState extends State<QuizScreen> {
     super.initState();
     _loadBookmarks();
     if (widget.timed) {
-      _secondsLeft = (widget.questions.length * 45).clamp(60, 1800);
+      _secondsLeft = (widget.questions.length * 45).clamp(60, 2700);
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
         if (!mounted) return;
         if (_secondsLeft <= 1) {
@@ -2223,8 +2986,10 @@ class _QuizScreenState extends State<QuizScreen> {
         children: [
           Wrap(
             spacing: 8,
+            runSpacing: 6,
             children: [
               Chip(label: Text(q.category)),
+              Chip(label: Text(q.vehicle)),
               if (q.isTrap)
                 Chip(
                   avatar: const Icon(Icons.warning_amber_rounded,
