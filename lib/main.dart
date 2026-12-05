@@ -89,8 +89,14 @@ class StartupGuardScreen extends StatefulWidget {
 class _StartupGuardScreenState extends State<StartupGuardScreen> {
   String _status =
       'DrivePass shell launched without crashing on startup. Run the checks below or open the app.';
-  List<Question> _questions = buildExpandedQuestionBank(const []);
+  List<Question> _questions = const [];
   bool _adsReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _questions = buildExpandedQuestionBank(const []);
+  }
 
   Future<void> _checkSharedPreferences() async {
     setState(() => _status = 'Checking SharedPreferences...');
