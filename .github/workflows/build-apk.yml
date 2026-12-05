@@ -47,11 +47,18 @@ jobs:
                       f.write(text)
 
           proguard_rules = """
-          -keep class com.google.android.gms.ads.** { *; }
-          -keep class com.google.ads.** { *; }
           -keep class io.flutter.** { *; }
+          -keep class io.flutter.embedding.** { *; }
+          -keep class io.flutter.plugins.** { *; }
+          -keep class com.google.android.gms.ads.** { *; }
+          -keep class com.google.android.gms.** { *; }
+          -keep class com.google.ads.** { *; }
+          -keep class androidx.window.** { *; }
+          -keep class androidx.window.extensions.** { *; }
+          -keep class androidx.window.sidecar.** { *; }
           -dontwarn com.google.android.gms.**
           -dontwarn com.google.android.play.**
+          -dontwarn androidx.window.**
           """
           os.makedirs("android/app", exist_ok=True)
           with open("android/app/proguard-rules.pro", "w", encoding="utf-8") as f:
