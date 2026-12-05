@@ -27,23 +27,34 @@ jobs:
       - name: Prepare Android Project & App Icon
         run: |
           rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
-          if [ ! -d "android" ]; then
-            flutter create --platforms=android --org=com.drivepass --project-name=app .
-          fi
+          rm -rf android
+          flutter create --platforms=android --org=com.drivepass --project-name=app .
 
           python3 - << 'EOF'
           import glob
+          import os
           import re
 
           for manifest in glob.glob("**/AndroidManifest.xml", recursive=True):
               if "/app/src/main/AndroidManifest.xml" in manifest or manifest.startswith("app/src/main/AndroidManifest.xml"):
                   with open(manifest, "r", encoding="utf-8") as f:
                       text = f.read()
-                  meta = '        <meta-data\n              android:name="com.google.android.gms.ads.APPLICATION_ID"\n              android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>'
+                  text = re.sub(r'android:label="[^"]*"', 'android:label="DrivePass"', text, count=1)
+                  meta = '        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="ca-app-pub-6157838636757963~3047764221"/>\n    </application>'
                   if "com.google.android.gms.ads.APPLICATION_ID" not in text and "    </application>" in text:
                       text = text.replace("    </application>", meta, 1)
-                      with open(manifest, "w", encoding="utf-8") as f:
-                          f.write(text)
+                  with open(manifest, "w", encoding="utf-8") as f:
+                      f.write(text)
+
+          proguard_rules = """
+          -keep class com.google.android.gms.ads.** { *; }
+          -keep class com.google.ads.** { *; }
+          -keep class io.flutter.** { *; }
+          -dontwarn com.google.android.gms.**
+          """
+          os.makedirs("android/app", exist_ok=True)
+          with open("android/app/proguard-rules.pro", "w", encoding="utf-8") as f:
+              f.write(proguard_rules.strip() + "\n")
 
           for gradle in glob.glob("**/app/build.gradle*", recursive=True):
               with open(gradle, "r", encoding="utf-8") as f:
