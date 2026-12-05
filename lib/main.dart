@@ -72,12 +72,12 @@ class _DrivePassAppState extends State<DrivePassApp> {
           secondary: emeraldAccent,
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF4F7FA),
+        scaffoldBackgroundColor: const Color(0xFFF3F6FA),
         cardTheme: CardThemeData(
           elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             side: const BorderSide(color: Color(0xFFE2E8F0)),
           ),
         ),
@@ -91,12 +91,12 @@ class _DrivePassAppState extends State<DrivePassApp> {
           secondary: emeraldAccent,
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF0B1120),
+        scaffoldBackgroundColor: const Color(0xFF090E1A),
         cardTheme: CardThemeData(
           elevation: 0,
           color: const Color(0xFF111827),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             side: const BorderSide(color: Color(0xFF1E293B)),
           ),
         ),
@@ -112,7 +112,7 @@ class _DrivePassAppState extends State<DrivePassApp> {
 class Question {
   final String id;
   final String region;
-  final String vehicle; // 'Car', 'Motorcycle', 'Truck'
+  final String vehicle;
   final String category;
   final String trapType;
   final bool isTrap;
@@ -220,7 +220,7 @@ List<Question> buildExpandedQuestionBank(List<Question> loadedQuestions) {
         'Following distance does not need to change if ABS is fitted',
       ],
       0,
-      'Wet pavement doubles or triples stopping distance, so increasing your time gap gives extra reaction and braking space.',
+      'Wet pavement increases stopping distance significantly, so expanding your time gap provides vital reaction and braking margin.',
     ),
     (
       'Hazard Perception',
@@ -262,7 +262,7 @@ List<Question> buildExpandedQuestionBank(List<Question> loadedQuestions) {
         'Stop on the tracks only if traffic ahead is slow',
       ],
       0,
-      'Never cross or stop on railway tracks when warning signals activate—a second train may also be approaching.',
+      'Never cross or stop on railway tracks when warning signals activate—another train may also be approaching.',
     ),
     (
       'Skids & Braking',
@@ -281,57 +281,50 @@ List<Question> buildExpandedQuestionBank(List<Question> loadedQuestions) {
   ];
 
   final vehicleNotes = {
-    'Car': 'Passenger car dynamics, blind spots around SUVs/trucks, and urban/highway lane discipline.',
-    'Motorcycle': 'Rider visibility, crosswinds, road surface hazards (gravel, metal plates, wet paint), and braking balance.',
-    'Truck': 'Heavy vehicle stopping distances, wide right/left off-tracking turns, air brake/load stability, and no-zones.',
+    'Car': 'Passenger car dynamics, blind spots around SUVs/trucks, and smooth lane discipline.',
+    'Motorcycle': 'Rider visibility, crosswinds, surface hazards (gravel, metal plates, wet markings), and balanced braking.',
+    'Truck': 'Heavy vehicle stopping distances, wide off-tracking turns, brake/load stability, and blind-spot no-zones.',
   };
 
-  int seq = 1;
   for (final r in regions) {
     for (final v in vehicles) {
       for (int i = 0; i < scenarios.length; i++) {
         final sc = scenarios[i];
-        // Generate multiple variations per region + vehicle to scale comfortably up to 1,000 total questions
         for (int rep = 1; rep <= 6; rep++) {
           if (bank.length >= 1000) return bank;
           final id = 'gen_${r}_${v}_${i}_$rep';
           if (seenIds.contains(id)) continue;
           seenIds.add(id);
 
-          final catLabel = '$v • ${sc.$1}';
           final qText = rep == 1
-              ? '[$r $v] ${sc.$4}'
-              : '[$r $v • Drill #$rep] ${sc.$4}';
-          final expText =
-              '${sc.$7} ($v focus: ${vehicleNotes[v]})';
+              ? '[$r • $v] ${sc.$4}'
+              : '[$r • $v • Drill #$rep] ${sc.$4}';
 
           bank.add(
             Question(
               id: id,
               region: r,
               vehicle: v,
-              category: catLabel,
+              category: sc.$1,
               trapType: sc.$2,
               isTrap: sc.$3,
               question: qText,
               options: List<String>.from(sc.$5),
               correctIndex: sc.$6,
-              explanation: expText,
+              explanation: '${sc.$7} ($v tip: ${vehicleNotes[v]})',
             ),
           );
-          seq++;
         }
       }
     }
   }
 
-  // Top-up to 1,000 questions if needed
   int extra = 1;
   while (bank.length < 1000) {
     final r = regions[extra % regions.length];
     final v = vehicles[extra % vehicles.length];
     final sc = scenarios[extra % scenarios.length];
-    final id = 'gen_extra_${seq}_$extra';
+    final id = 'gen_extra_$extra';
     if (!seenIds.contains(id)) {
       seenIds.add(id);
       bank.add(
@@ -339,18 +332,17 @@ List<Question> buildExpandedQuestionBank(List<Question> loadedQuestions) {
           id: id,
           region: r,
           vehicle: v,
-          category: '$v • ${sc.$1}',
+          category: sc.$1,
           trapType: sc.$2,
           isTrap: sc.$3,
-          question: '[$r $v • Set $extra] ${sc.$4}',
+          question: '[$r • $v • Set $extra] ${sc.$4}',
           options: List<String>.from(sc.$5),
           correctIndex: sc.$6,
-          explanation: '${sc.$7} (${vehicleNotes[v]})',
+          explanation: '${sc.$7} ($v tip: ${vehicleNotes[v]})',
         ),
       );
     }
     extra++;
-    seq++;
   }
 
   return bank;
@@ -377,7 +369,7 @@ class RoadSignItem {
 }
 
 const List<RoadSignItem> kRoadSigns = [
-  // US Signs (Complete Core Set)
+  // US Signs
   RoadSignItem(
     id: 'us_s1',
     region: 'US',
@@ -487,7 +479,7 @@ const List<RoadSignItem> kRoadSigns = [
     meaning: 'Reserved for vehicles meeting minimum occupancy or posted exemptions during active hours.',
   ),
 
-  // UK Signs (Complete Core Set)
+  // UK Signs
   RoadSignItem(
     id: 'uk_s1',
     region: 'UK',
@@ -495,7 +487,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: '',
     title: 'No Vehicles Permitted',
-    meaning: 'A blank white circle with a red border prohibits all vehicles (except pedal cycles pushed by hand) from entering.',
+    meaning: 'A blank white circle with a red border prohibits all vehicles from entering.',
   ),
   RoadSignItem(
     id: 'uk_s2',
@@ -513,7 +505,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: 'ENTRY',
     title: 'No Entry for Vehicular Traffic',
-    meaning: 'Red circle with white horizontal bar: do not enter except to push a cycle.',
+    meaning: 'Red circle with white horizontal bar: do not enter except where permitted.',
   ),
   RoadSignItem(
     id: 'uk_s4',
@@ -597,7 +589,7 @@ const List<RoadSignItem> kRoadSigns = [
     meaning: 'Look and listen carefully before crossing railway tracks; obey lights and signs.',
   ),
 
-  // Canada Signs (Complete Core Set)
+  // Canada Signs
   RoadSignItem(
     id: 'ca_s1',
     region: 'CA',
@@ -623,7 +615,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: 'NO',
     title: 'Do Not Enter',
-    meaning: 'Red circle with white bar/symbol indicates entry is legally prohibited.',
+    meaning: 'Red circle indicates entry is legally prohibited.',
   ),
   RoadSignItem(
     id: 'ca_s4',
@@ -659,7 +651,7 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'CURVE',
     title: 'Sharp Curve / Turn Ahead',
-    meaning: 'Yellow diamond warning sign: slow down before entering the curve.',
+    meaning: 'Diamond warning sign: slow down before entering the curve.',
   ),
   RoadSignItem(
     id: 'ca_s8',
@@ -725,8 +717,8 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _tabIndex = 0;
   String _selectedRegion = 'US';
-  String _selectedVehicle = 'All'; // 'All', 'Car', 'Motorcycle', 'Truck'
-  int _mockQuestionCount = 20; // Up to 50
+  String _selectedVehicle = 'All';
+  int _mockQuestionCount = 20;
   List<Question> _allQuestions = [];
   List<String> _missedIds = [];
   List<String> _bookmarkedIds = [];
@@ -974,14 +966,13 @@ class _MainShellState extends State<MainShell> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('reminder_hour', picked.hour);
       await prefs.setInt('reminder_minute', picked.minute);
+      await prefs.setBool('daily_reminder_enabled', true);
       if (mounted) {
         setState(() {
           _reminderHour = picked.hour;
           _reminderMinute = picked.minute;
           _dailyReminderEnabled = true;
         });
-        await prefs.setBool('daily_reminder_enabled', true);
-        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -1073,7 +1064,7 @@ class _MainShellState extends State<MainShell> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'App is currently in pre-release testing (not yet published on Google Play). Share your rating & tester feedback:',
+                    'Pre-release build — share your rating & tester feedback before launch:',
                     style: TextStyle(fontSize: 13),
                   ),
                   const SizedBox(height: 12),
@@ -1352,12 +1343,12 @@ class _MainShellState extends State<MainShell> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '2. Advertising (Google AdMob): DrivePass uses Google Mobile Ads to serve test/production banner, interstitial, and rewarded ads.',
+                    '2. Advertising (Google AdMob): DrivePass uses Google Mobile Ads to serve banner, interstitial, and rewarded ads.',
                     style: TextStyle(fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '3. Pre-Release & Non-Affiliation: This build is in pre-release testing and is not yet published on Google Play. Study content is an independent aid and is not affiliated with any government agency.',
+                    '3. Independent Study Aid: DrivePass is an independent study reference and is not affiliated with any government licensing agency.',
                     style: TextStyle(fontSize: 13.5),
                   ),
                 ],
@@ -1424,11 +1415,18 @@ class _MainShellState extends State<MainShell> {
       appBar: AppBar(
         title: Row(
           children: [
-            Icon(Icons.speed_rounded,
-                color: Theme.of(context).colorScheme.secondary),
-            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.speed_rounded,
+                  size: 20, color: Theme.of(context).colorScheme.secondary),
+            ),
+            const SizedBox(width: 9),
             const Text('DrivePass',
-                style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.3)),
+                style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.2)),
           ],
         ),
         actions: [
@@ -1531,10 +1529,10 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildVehicleSelectorRow() {
     final items = [
-      ('All', 'All Vehicles'),
-      ('Car', 'Car'),
-      ('Motorcycle', 'Motorcycle'),
-      ('Truck', 'Truck'),
+      ('All', 'All Vehicles', Icons.apps_rounded),
+      ('Car', 'Car', Icons.directions_car_rounded),
+      ('Motorcycle', 'Motorcycle', Icons.two_wheeler_rounded),
+      ('Truck', 'Truck', Icons.local_shipping_rounded),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -1544,6 +1542,7 @@ class _MainShellState extends State<MainShell> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
+              avatar: Icon(entry.$3, size: 17),
               label: Text(entry.$2),
               selected: active,
               onSelected: (_) => _selectVehicle(entry.$1),
@@ -1575,17 +1574,17 @@ class _MainShellState extends State<MainShell> {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF0F294A), Color(0xFF164E63)],
+              colors: [Color(0xFF0F294A), Color(0xFF155E75)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$_selectedRegion • $_selectedVehicle • BANK: ${_allQuestions.length} QS',
+                '${_regionTitle(_selectedRegion).toUpperCase()} • $_selectedVehicle',
                 style: const TextStyle(
                   color: Color(0xFF7DD3FC),
                   fontSize: 11.5,
@@ -1598,14 +1597,14 @@ class _MainShellState extends State<MainShell> {
                 'Ready to Pass?',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 26,
+                  fontSize: 27,
                   fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Timed mock exam up to $actualMockCount questions (${_regionTitle(_selectedRegion)}). Target pass mark: $passPct%.',
-                style: const TextStyle(color: Colors.white70, fontSize: 13.5),
+                'Timed simulation with up to $actualMockCount questions (${_allQuestions.length}-question bank). Pass mark: $passPct%.',
+                style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.35),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -1646,7 +1645,7 @@ class _MainShellState extends State<MainShell> {
         ),
         const SizedBox(height: 18),
         const Text('Quick Actions',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         GridView.count(
           crossAxisCount: 2,
@@ -1654,7 +1653,7 @@ class _MainShellState extends State<MainShell> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          mainAxisExtent: 138,
+          mainAxisExtent: 142,
           children: [
             _QuickActionTile(
               icon: Icons.traffic_rounded,
@@ -1701,7 +1700,7 @@ class _MainShellState extends State<MainShell> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text('Recent Mock Results',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
             InkWell(
               onTap: _pickExamDate,
               child: Text(
@@ -1792,7 +1791,7 @@ class _MainShellState extends State<MainShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'LEARNING PROGRESS • TOTAL BANK: ${_allQuestions.length}',
+                  'READINESS • BANK: ${_allQuestions.length} QUESTIONS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -1806,7 +1805,7 @@ class _MainShellState extends State<MainShell> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${_regionTitle(_selectedRegion)} ($_selectedVehicle)',
+                        '${_regionTitle(_selectedRegion)} • $_selectedVehicle',
                         style: const TextStyle(
                             fontSize: 17, fontWeight: FontWeight.w800),
                       ),
@@ -1831,7 +1830,7 @@ class _MainShellState extends State<MainShell> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$masteredCount / ${regionQuestions.length} mastered in view • $_todayAnswered answered today',
+                  '$masteredCount / ${regionQuestions.length} mastered in filter • $_todayAnswered answered today',
                   style: const TextStyle(fontSize: 12.5),
                 ),
               ],
@@ -1860,7 +1859,7 @@ class _MainShellState extends State<MainShell> {
         ),
         const SizedBox(height: 16),
         const Text('Practice by Category',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         ...byCategory.entries.map((entry) {
           final catName = entry.key;
@@ -1902,7 +1901,7 @@ class _MainShellState extends State<MainShell> {
             const SizedBox(width: 6),
             Text(
               'Trap Question Training (${trapQuestions.length} Qs)',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -1913,18 +1912,18 @@ class _MainShellState extends State<MainShell> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          mainAxisExtent: 118,
+          mainAxisExtent: 136,
           children: byTrapType.entries.map((entry) {
             return Card(
               child: InkWell(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
                 onTap: () => _openQuiz(
                   modeTitle: entry.key,
                   pool: entry.value,
                   timed: false,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1942,9 +1941,9 @@ class _MainShellState extends State<MainShell> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 13),
+                            fontWeight: FontWeight.w700, fontSize: 13, height: 1.2),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text('${entry.value.length} trap Qs',
                           style: const TextStyle(fontSize: 11.5)),
                     ],
@@ -2105,7 +2104,7 @@ class _MainShellState extends State<MainShell> {
                 leading: const Icon(Icons.star_rate_rounded, color: Colors.amber),
                 title: const Text('Rate the App',
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('Current rating: $_userRating / 5 (Pre-release)'),
+                subtitle: Text('Your rating: $_userRating / 5'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _openRateAppDialog,
               ),
@@ -2143,16 +2142,15 @@ class _MainShellState extends State<MainShell> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('App Status & Disclaimer',
+                Text('Data Sources & Disclaimer',
                     style:
                         TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
                 SizedBox(height: 6),
                 Text(
-                  'Status: Pre-release build (not yet published on Google Play).\n'
-                  '• US: CDL & Permit / Road Rules Reference\n'
+                  '• US: CDL, Permit & Road Rules Reference\n'
                   '• UK: DVSA Theory & Highway Code Reference\n'
                   '• Canada: G1 & Road Rules Reference\n\n'
-                  'DrivePass is an independent study aid and is not affiliated with any government licensing body.',
+                  'DrivePass is an independently developed study aid and is not affiliated with any government licensing body.',
                   style: TextStyle(fontSize: 12.5, height: 1.4),
                 ),
               ],
@@ -2183,7 +2181,7 @@ class _QuickActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(12),
