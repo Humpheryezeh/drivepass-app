@@ -320,7 +320,7 @@ class _MainShellState extends State<MainShell> {
   List<String> _bookmarkedIds = [];
   Map<String, int> _mistakeStreakMap = {};
   Map<String, dynamic> _srsData = {};
-  List> _examHistory = [];
+  List<dynamic> _examHistory = [];
   int _masteryRequired = 2;
   int _streakDays = 1;
   int _todayAnswered = 0;
@@ -391,13 +391,13 @@ class _MainShellState extends State<MainShell> {
         }
       } catch (_) {}
 
-      List> decodedHistory = [];
+      List<dynamic> decodedHistory = [];
       try {
         final parsed = json.decode(prefs.getString('exam_history') ?? '[]');
         if (parsed is List) {
           for (final item in parsed) {
             if (item is Map) {
-              decodedHistory.add(Map<String, dynamic>.from(item));
+              decodedHistory.add(item);
             }
           }
         }
@@ -908,7 +908,7 @@ class _MainShellState extends State<MainShell> {
   }) {
     final passPct = _passThresholdPct(_selectedRegion);
     final regionHistory = _examHistory
-        .where((h) => h['region'] == _selectedRegion)
+        .where((h) => h is Map && h['region'] == _selectedRegion)
         .toList();
     final blitzDoneToday = _blitzCompletedDay == _todayString();
 
