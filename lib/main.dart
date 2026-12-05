@@ -3,13 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const String kAdMobAppId = 'ca-app-pub-6157838636757963~3047764221';
-const String kBannerAdUnitId = 'ca-app-pub-6157838636757963/9557332255';
-const String kInterstitialAdUnitId = 'ca-app-pub-6157838636757963/7861107206';
-const String kRewardedAdUnitId = 'ca-app-pub-6157838636757963/8079377860';
 const String kPrivacyPolicyUrl = 'https://sites.google.com/view/drivepass/';
 
 void main() {
@@ -90,7 +85,6 @@ class _StartupGuardScreenState extends State<StartupGuardScreen> {
   String _status =
       'DrivePass shell launched without crashing on startup. Run the checks below or open the app.';
   List<Question> _questions = const [];
-  bool _adsReady = false;
 
   @override
   void initState() {
@@ -144,31 +138,12 @@ class _StartupGuardScreenState extends State<StartupGuardScreen> {
     }
   }
 
-  Future<void> _checkMobileAds() async {
-    setState(() => _status = 'Checking MobileAds.initialize()...');
-    try {
-      final status = await MobileAds.instance.initialize();
-      if (mounted) {
-        setState(() {
-          _adsReady = true;
-          _status =
-              'MobileAds OK: ${status.adapterStatuses.length} adapters initialized';
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _status = 'MobileAds FAILED: $e');
-      }
-    }
-  }
-
   void _openMainApp() {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => MainShell(
           initialQuestions: _questions,
-          adsEnabled: _adsReady,
         ),
       ),
     );
@@ -203,12 +178,6 @@ class _StartupGuardScreenState extends State<StartupGuardScreen> {
             icon: const Icon(Icons.data_object_rounded),
             label: const Text('2. Test assets/questions.json'),
           ),
-          const SizedBox(height: 10),
-          FilledButton.icon(
-            onPressed: _checkMobileAds,
-            icon: const Icon(Icons.ads_click_rounded),
-            label: const Text('3. Test MobileAds Initialize'),
-          ),
           const SizedBox(height: 18),
           OutlinedButton.icon(
             onPressed: _openMainApp,
@@ -223,12 +192,10 @@ class _StartupGuardScreenState extends State<StartupGuardScreen> {
 
 class MainShell extends StatefulWidget {
   final List<Question> initialQuestions;
-  final bool adsEnabled;
 
   const MainShell({
     super.key,
     required this.initialQuestions,
-    required this.adsEnabled,
   });
 
   @override
@@ -274,7 +241,6 @@ class _MainShellState extends State<MainShell> {
           questions: prepared,
           timed: timed,
           passThresholdPct: _passThresholdPct(_selectedRegion),
-          adsEnabled: widget.adsEnabled,
         ),
       ),
     );
@@ -400,7 +366,6 @@ class QuizScreen extends StatefulWidget {
   final List<Question> questions;
   final bool timed;
   final int passThresholdPct;
-  final bool adsEnabled;
 
   const QuizScreen({
     super.key,
@@ -408,7 +373,6 @@ class QuizScreen extends StatefulWidget {
     required this.questions,
     required this.timed,
     required this.passThresholdPct,
-    required this.adsEnabled,
   });
 
   @override
