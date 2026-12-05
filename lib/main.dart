@@ -910,7 +910,9 @@ class _MainShellState extends State<MainShell> {
 
         if (!tourSeen) {
           await prefs.setBool('onboarding_seen', true);
-          if (mounted) _showHowToUseDialog();
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _showHowToUseDialog();
+          });
         }
       }
     } catch (_) {}
@@ -2822,6 +2824,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
+  bool _handedOffRewardedAd = false;
 
   @override
   void initState() {
@@ -3005,6 +3008,7 @@ class _QuizScreenState extends State<QuizScreen> {
     }
 
     if (!mounted) return;
+    _handedOffRewardedAd = true;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -3024,6 +3028,9 @@ class _QuizScreenState extends State<QuizScreen> {
   void dispose() {
     _timer?.cancel();
     _interstitialAd?.dispose();
+    if (!_handedOffRewardedAd) {
+      _rewardedAd?.dispose();
+    }
     super.dispose();
   }
 
