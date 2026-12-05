@@ -6,6 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const String kAdMobAppId = 'ca-app-pub-6157838636757963~3047764221';
+const String kBannerAdUnitId = 'ca-app-pub-6157838636757963/9557332255';
+const String kInterstitialAdUnitId = 'ca-app-pub-6157838636757963/7861107206';
+const String kRewardedAdUnitId = 'ca-app-pub-6157838636757963/8079377860';
+const String kPrivacyPolicyUrl = 'https://sites.google.com/view/drivepass/';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
@@ -428,7 +434,6 @@ class RoadSignItem {
 }
 
 const List<RoadSignItem> kRoadSigns = [
-  // US Signs
   RoadSignItem(
     id: 'us_s1',
     region: 'US',
@@ -537,8 +542,6 @@ const List<RoadSignItem> kRoadSigns = [
     title: 'HOV / Carpool Lane',
     meaning: 'Reserved for vehicles meeting minimum occupancy or posted exemptions during active hours.',
   ),
-
-  // UK Signs
   RoadSignItem(
     id: 'uk_s1',
     region: 'UK',
@@ -647,8 +650,6 @@ const List<RoadSignItem> kRoadSigns = [
     title: 'Level Crossing Without Gate/Barrier',
     meaning: 'Look and listen carefully before crossing railway tracks; obey lights and signs.',
   ),
-
-  // Canada Signs
   RoadSignItem(
     id: 'ca_s1',
     region: 'CA',
@@ -754,7 +755,7 @@ const List<RoadSignItem> kRoadSigns = [
     type: 'Warning',
     shape: 'diamond',
     symbol: 'RAIL',
-    title: 'Slow down, look both ways, and be prepared to stop for trains.',
+    title: 'Railway Crossing Ahead',
     meaning: 'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
@@ -793,8 +794,6 @@ class _MainShellState extends State<MainShell> {
   int _reminderHour = 9;
   int _reminderMinute = 0;
   int _userRating = 5;
-
-  static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
 
   @override
   void initState() {
@@ -1096,7 +1095,7 @@ class _MainShellState extends State<MainShell> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Pre-release build — share your rating & tester feedback before launch:',
+                    'Share your rating & feedback on DrivePass:',
                     style: TextStyle(fontSize: 13),
                   ),
                   const SizedBox(height: 12),
@@ -1273,7 +1272,7 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute(
         builder: (_) => TrafficSignsScreen(
           initialRegion: _selectedRegion,
-          bannerAdUnitId: _testBannerId,
+          bannerAdUnitId: kBannerAdUnitId,
         ),
       ),
     );
@@ -1285,7 +1284,7 @@ class _MainShellState extends State<MainShell> {
       MaterialPageRoute(
         builder: (_) => ExamInfoScreen(
           initialRegion: _selectedRegion,
-          bannerAdUnitId: _testBannerId,
+          bannerAdUnitId: kBannerAdUnitId,
         ),
       ),
     );
@@ -1386,8 +1385,41 @@ class _MainShellState extends State<MainShell> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '3. Independent Study Aid: DrivePass is an independent study reference and is not affiliated with any government licensing agency.',
+                    '3. Independent Study Aid: DrivePass is an independently developed study reference and is not affiliated with any government licensing agency.',
                     style: TextStyle(fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Published Privacy Policy URL:',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    kPrivacyPolicyUrl,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(
+                          const ClipboardData(text: kPrivacyPolicyUrl),
+                        );
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Privacy Policy link copied!'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.copy_rounded),
+                      label: const Text('Copy Privacy Policy Link'),
+                    ),
                   ),
                 ],
               ),
@@ -1515,7 +1547,7 @@ class _MainShellState extends State<MainShell> {
       body: Column(
         children: [
           Expanded(child: pages[_tabIndex]),
-          const _AnchoredBannerAd(adUnitId: _testBannerId),
+          const _AnchoredBannerAd(adUnitId: kBannerAdUnitId),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -2791,9 +2823,6 @@ class _QuizScreenState extends State<QuizScreen> {
   InterstitialAd? _interstitialAd;
   RewardedAd? _rewardedAd;
 
-  static const String _testInterstitialId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String _testRewardedId = 'ca-app-pub-3940256099942544/5224354917';
-
   @override
   void initState() {
     super.initState();
@@ -2836,7 +2865,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _loadAds() {
     InterstitialAd.load(
-      adUnitId: _testInterstitialId,
+      adUnitId: kInterstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) => _interstitialAd = ad,
@@ -2844,7 +2873,7 @@ class _QuizScreenState extends State<QuizScreen> {
       ),
     );
     RewardedAd.load(
-      adUnitId: _testRewardedId,
+      adUnitId: kRewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) => _rewardedAd = ad,
@@ -2966,7 +2995,6 @@ class _QuizScreenState extends State<QuizScreen> {
       await prefs.setString('exam_history', json.encode(history));
     }
 
-    // Fairly paced interstitial: show on completed mock exams or sets of 5+ questions
     final completedSessions = (prefs.getInt('completed_quiz_sessions') ?? 0) + 1;
     await prefs.setInt('completed_quiz_sessions', completedSessions);
 
