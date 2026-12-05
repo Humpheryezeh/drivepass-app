@@ -109,6 +109,65 @@ class _DrivePassAppState extends State<DrivePassApp> {
   }
 }
 
+class _AnchoredBannerAd extends StatefulWidget {
+  final String adUnitId;
+
+  const _AnchoredBannerAd({required this.adUnitId});
+
+  @override
+  State<_AnchoredBannerAd> createState() => _AnchoredBannerAdState();
+}
+
+class _AnchoredBannerAdState extends State<_AnchoredBannerAd> {
+  BannerAd? _bannerAd;
+  bool _isLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      _bannerAd = BannerAd(
+        adUnitId: widget.adUnitId,
+        size: AdSize.banner,
+        request: const AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (_) {
+            if (mounted) setState(() => _isLoaded = true);
+          },
+          onAdFailedToLoad: (ad, _) {
+            ad.dispose();
+            if (mounted) {
+              setState(() {
+                _bannerAd = null;
+                _isLoaded = false;
+              });
+            }
+          },
+        ),
+      )..load();
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isLoaded || _bannerAd == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 2),
+      child: SizedBox(
+        width: _bannerAd!.size.width.toDouble(),
+        height: _bannerAd!.size.height.toDouble(),
+        child: AdWidget(ad: _bannerAd!),
+      ),
+    );
+  }
+}
+
 class Question {
   final String id;
   final String region;
@@ -695,7 +754,7 @@ const List<RoadSignItem> kRoadSigns = [
     type: 'Warning',
     shape: 'diamond',
     symbol: 'RAIL',
-    title: 'Railway Crossing Ahead',
+    title: 'Slow down, look both ways, and be prepared to stop for trains.',
     meaning: 'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
@@ -734,8 +793,6 @@ class _MainShellState extends State<MainShell> {
   int _reminderHour = 9;
   int _reminderMinute = 0;
   int _userRating = 5;
-  BannerAd? _bannerAd;
-  bool _isBannerLoaded = false;
 
   static const String _testBannerId = 'ca-app-pub-3940256099942544/6300978111';
 
@@ -743,7 +800,6 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     _loadAllState();
-    _loadBannerAd();
   }
 
   Future<void> _loadAllState() async {
@@ -875,30 +931,6 @@ class _MainShellState extends State<MainShell> {
     final hh = _reminderHour.toString().padLeft(2, '0');
     final mm = _reminderMinute.toString().padLeft(2, '0');
     return '$hh:$mm';
-  }
-
-  void _loadBannerAd() {
-    try {
-      _bannerAd = BannerAd(
-        adUnitId: _testBannerId,
-        size: AdSize.banner,
-        request: const AdRequest(),
-        listener: BannerAdListener(
-          onAdLoaded: (_) {
-            if (mounted) setState(() => _isBannerLoaded = true);
-          },
-          onAdFailedToLoad: (ad, _) {
-            ad.dispose();
-            if (mounted) {
-              setState(() {
-                _bannerAd = null;
-                _isBannerLoaded = false;
-              });
-            }
-          },
-        ),
-      )..load();
-    } catch (_) {}
   }
 
   Future<void> _selectRegion(String region) async {
@@ -1239,7 +1271,10 @@ class _MainShellState extends State<MainShell> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => TrafficSignsScreen(initialRegion: _selectedRegion),
+        builder: (_) => TrafficSignsScreen(
+          initialRegion: _selectedRegion,
+          bannerAdUnitId: _testBannerId,
+        ),
       ),
     );
   }
@@ -1248,7 +1283,10 @@ class _MainShellState extends State<MainShell> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ExamInfoScreen(initialRegion: _selectedRegion),
+        builder: (_) => ExamInfoScreen(
+          initialRegion: _selectedRegion,
+          bannerAdUnitId: _testBannerId,
+        ),
       ),
     );
   }
@@ -1358,12 +1396,6 @@ class _MainShellState extends State<MainShell> {
         );
       },
     );
-  }
-
-  @override
-  void dispose() {
-    _bannerAd?.dispose();
-    super.dispose();
   }
 
   @override
@@ -1483,15 +1515,7 @@ class _MainShellState extends State<MainShell> {
       body: Column(
         children: [
           Expanded(child: pages[_tabIndex]),
-          if (_isBannerLoaded && _bannerAd != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 2),
-              child: SizedBox(
-                width: _bannerAd!.size.width.toDouble(),
-                height: _bannerAd!.size.height.toDouble(),
-                child: AdWidget(ad: _bannerAd!),
-              ),
-            ),
+          const _AnchoredBannerAd(adUnitId: _testBannerId),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -2417,8 +2441,13 @@ class _ReviewTabState extends State<ReviewTab> {
 
 class TrafficSignsScreen extends StatefulWidget {
   final String initialRegion;
+  final String bannerAdUnitId;
 
-  const TrafficSignsScreen({super.key, required this.initialRegion});
+  const TrafficSignsScreen({
+    super.key,
+    required this.initialRegion,
+    required this.bannerAdUnitId,
+  });
 
   @override
   State<TrafficSignsScreen> createState() => _TrafficSignsScreenState();
@@ -2450,79 +2479,87 @@ class _TrafficSignsScreenState extends State<TrafficSignsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Traffic Signs & Signals')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      body: Column(
         children: [
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'US', label: Text('🇺🇸 US')),
-              ButtonSegment(value: 'UK', label: Text('🇬🇧 UK')),
-              ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada')),
-            ],
-            selected: {_region},
-            onSelectionChanged: (s) => setState(() => _region = s.first),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            decoration: InputDecoration(
-              hintText: 'Search sign name or meaning...',
-              prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-              isDense: true,
-            ),
-            onChanged: (v) => setState(() => _query = v),
-          ),
-          const SizedBox(height: 10),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: ['All', 'Warning', 'Prohibitory', 'Instruction']
-                  .map((type) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(type),
-                          selected: _selectedType == type,
-                          onSelected: (_) =>
-                              setState(() => _selectedType = type),
-                        ),
-                      ))
-                  .toList(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          ...signs.map((sign) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              children: [
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'US', label: Text('🇺🇸 US')),
+                    ButtonSegment(value: 'UK', label: Text('🇬🇧 UK')),
+                    ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada')),
+                  ],
+                  selected: {_region},
+                  onSelectionChanged: (s) => setState(() => _region = s.first),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search sign name or meaning...',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    isDense: true,
+                  ),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
                   child: Row(
-                    children: [
-                      SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: CustomPaint(
-                          painter: _RoadSignPainter(sign),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    children: ['All', 'Warning', 'Prohibitory', 'Instruction']
+                        .map((type) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(type),
+                                selected: _selectedType == type,
+                                onSelected: (_) =>
+                                    setState(() => _selectedType = type),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ...signs.map((sign) => Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
                           children: [
-                            Text(sign.title,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 15)),
-                            const SizedBox(height: 4),
-                            Text(sign.meaning,
-                                style: const TextStyle(fontSize: 13)),
+                            SizedBox(
+                              width: 64,
+                              height: 64,
+                              child: CustomPaint(
+                                painter: _RoadSignPainter(sign),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(sign.title,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 15)),
+                                  const SizedBox(height: 4),
+                                  Text(sign.meaning,
+                                      style: const TextStyle(fontSize: 13)),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              )),
+                    )),
+              ],
+            ),
+          ),
+          _AnchoredBannerAd(adUnitId: widget.bannerAdUnitId),
         ],
       ),
     );
@@ -2618,7 +2655,13 @@ class _RoadSignPainter extends CustomPainter {
 
 class ExamInfoScreen extends StatefulWidget {
   final String initialRegion;
-  const ExamInfoScreen({super.key, required this.initialRegion});
+  final String bannerAdUnitId;
+
+  const ExamInfoScreen({
+    super.key,
+    required this.initialRegion,
+    required this.bannerAdUnitId,
+  });
 
   @override
   State<ExamInfoScreen> createState() => _ExamInfoScreenState();
@@ -2666,35 +2709,44 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('License Exam Process & Info')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      body: Column(
         children: [
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'US', label: Text('🇺🇸 US')),
-              ButtonSegment(value: 'UK', label: Text('🇬🇧 UK')),
-              ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada')),
-            ],
-            selected: {_region},
-            onSelectionChanged: (s) => setState(() => _region = s.first),
-          ),
-          const SizedBox(height: 16),
-          ...items.map((step) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(step.$1,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 15.5)),
-                      const SizedBox(height: 6),
-                      Text(step.$2, style: const TextStyle(fontSize: 13.5)),
-                    ],
-                  ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              children: [
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'US', label: Text('🇺🇸 US')),
+                    ButtonSegment(value: 'UK', label: Text('🇬🇧 UK')),
+                    ButtonSegment(value: 'CA', label: Text('🇨🇦 Canada')),
+                  ],
+                  selected: {_region},
+                  onSelectionChanged: (s) => setState(() => _region = s.first),
                 ),
-              )),
+                const SizedBox(height: 16),
+                ...items.map((step) => Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(step.$1,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15.5)),
+                            const SizedBox(height: 6),
+                            Text(step.$2,
+                                style: const TextStyle(fontSize: 13.5)),
+                          ],
+                        ),
+                      ),
+                    )),
+              ],
+            ),
+          ),
+          _AnchoredBannerAd(adUnitId: widget.bannerAdUnitId),
         ],
       ),
     );
@@ -2914,7 +2966,13 @@ class _QuizScreenState extends State<QuizScreen> {
       await prefs.setString('exam_history', json.encode(history));
     }
 
-    if (_interstitialAd != null && total >= 5) {
+    // Fairly paced interstitial: show on completed mock exams or sets of 5+ questions
+    final completedSessions = (prefs.getInt('completed_quiz_sessions') ?? 0) + 1;
+    await prefs.setInt('completed_quiz_sessions', completedSessions);
+
+    final shouldShowInterstitial =
+        _interstitialAd != null && total >= 5 && (widget.isMockExam || completedSessions % 2 == 0);
+    if (shouldShowInterstitial) {
       _interstitialAd!.show();
     }
 
