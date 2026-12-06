@@ -1599,14 +1599,18 @@ class _MainShellState extends State<MainShell> {
         const Text('Quick Actions',
             style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        GridView.count(
-          crossAxisCount: 2,
+        GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            mainAxisExtent: 142,
+          ),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          mainAxisExtent: 142,
-          children: [
+          itemCount: 4,
+          itemBuilder: (context, idx) {
+            final tiles = <Widget>[
             _QuickActionTile(
               icon: Icons.traffic_rounded,
               iconColor: Colors.amber,
@@ -1645,7 +1649,9 @@ class _MainShellState extends State<MainShell> {
               subtitle: 'Rules, pass mark & steps',
               onTap: _openExamInfo,
             ),
-          ],
+          ];
+            return tiles[idx];
+          },
         ),
         const SizedBox(height: 18),
         Row(
@@ -1901,14 +1907,18 @@ class _MainShellState extends State<MainShell> {
           ],
         ),
         const SizedBox(height: 10),
-        GridView.count(
-          crossAxisCount: 2,
+        GridView.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            mainAxisExtent: 136,
+          ),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          mainAxisExtent: 136,
-          children: byTrapType.entries.map((entry) {
+          itemCount: byTrapType.length,
+          itemBuilder: (context, idx) {
+            final entry = byTrapType.entries.elementAt(idx);
             return Card(
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
@@ -1949,7 +1959,7 @@ class _MainShellState extends State<MainShell> {
                 ),
               ),
             );
-          }).toList(),
+          },
         ),
         const SizedBox(height: 12),
         Card(
