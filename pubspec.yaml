@@ -1,24 +1,26 @@
-name: drivepass
-description: DrivePass - US CDL, UK Driving Theory & Canada G1 Exam Prep
+name: drive_pass
+description: DrivePass driving & license theory practice app with scheduled local notifications.
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: ^3.6.0
 
 dependencies:
   flutter:
     sdk: flutter
-  shared_preferences: ^2.5.6
+  shared_preferences: ^2.3.3
   url_launcher: ^6.3.1
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.10.0
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/icon.png
     - assets/questions.json
