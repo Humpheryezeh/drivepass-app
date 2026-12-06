@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const String kDrivePassPrivacyPolicyUrl =
+    'https://sites.google.com/view/drivepass/';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const DrivePassApp());
@@ -1308,13 +1311,50 @@ class _MainShellState extends State<MainShell> {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const SelectableText(
+                      kDrivePassPrivacyPolicyUrl,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Clipboard.setData(
+                          const ClipboardData(text: kDrivePassPrivacyPolicyUrl),
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Privacy Policy URL copied!'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      label: const Text('Copy Privacy Policy URL'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   const Text(
                     '1. Local Study Progress: Quiz scores, streak counts, reminder settings, bookmarked items, and spaced-repetition mastery levels are stored locally on your device via SharedPreferences.',
                     style: TextStyle(fontSize: 13.5),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '2. Independent Study Aid: DrivePass is an independent study reference and is not affiliated with any government licensing agency.',
+                    '2. Independent Study Aid: DrivePass is an independently developed study aid and is not affiliated with any government licensing agency.',
                     style: TextStyle(fontSize: 13.5),
                   ),
                 ],
@@ -1726,6 +1766,20 @@ class _MainShellState extends State<MainShell> {
       }
     }
 
+    String? weakestCategory;
+    double lowestRatio = 2.0;
+    for (final entry in byCategory.entries) {
+      final totalInCat = entry.value.length;
+      if (totalInCat == 0) continue;
+      final masteredInCat =
+          entry.value.where((q) => _questionLevel(q) >= 2).length;
+      final ratio = masteredInCat / totalInCat;
+      if (ratio < lowestRatio) {
+        lowestRatio = ratio;
+        weakestCategory = entry.key;
+      }
+    }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       children: [
@@ -1780,6 +1834,31 @@ class _MainShellState extends State<MainShell> {
                   '$masteredCount / ${regionQuestions.length} mastered in filter • $_todayAnswered answered today',
                   style: const TextStyle(fontSize: 12.5),
                 ),
+                if (weakestCategory != null && byCategory[weakestCategory] != null) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Focus area: $weakestCategory (${(lowestRatio * 100).round()}% mastered)',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _openQuiz(
+                          modeTitle: weakestCategory!,
+                          pool: byCategory[weakestCategory!]!,
+                          timed: false,
+                        ),
+                        child: const Text('Drill Focus'),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -2074,9 +2153,23 @@ class _MainShellState extends State<MainShell> {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
-                title: const Text('Privacy Policy & Data Sources',
+                title: const Text('Privacy Policy',
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                trailing: const Icon(Icons.chevron_right),
+                subtitle: const Text(kDrivePassPrivacyPolicyUrl),
+                trailing: IconButton(
+                  tooltip: 'Copy Privacy Policy URL',
+                  icon: const Icon(Icons.copy_rounded),
+                  onPressed: () {
+                    Clipboard.setData(
+                      const ClipboardData(text: kDrivePassPrivacyPolicyUrl),
+                    );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Privacy Policy URL copied!'),
+                      ),
+                    );
+                  },
+                ),
                 onTap: _openPrivacySheet,
               ),
             ],
