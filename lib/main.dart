@@ -186,163 +186,23 @@ class Question {
   }
 }
 
-List<Question> buildExpandedQuestionBank(List<Question> loadedQuestions) {
-  final List<Question> bank = List<Question>.from(loadedQuestions);
-  final seenIds = bank.map((q) => q.id).toSet();
+List<Question> buildVerifiedQuestionBank(List<Question> loadedQuestions) {
+  final List<Question> bank = [];
+  final seenIds = <String>{};
+  final seenPrompts = <String>{};
 
-  final regions = ['US', 'UK', 'CA'];
-  final vehicles = ['Car', 'Motorcycle', 'Truck'];
-
-  final scenarios = [
-    (
-      'Right of Way',
-      'Numbers & Distances',
-      true,
-      'At an uncontrolled four-way stop when two vehicles arrive at the same time, who must yield?',
-      [
-        'The driver on the left must yield to the driver on the right',
-        'The heavier vehicle always goes first regardless of position',
-        'The vehicle going straight always yields to turning traffic',
-        'Whoever flashes headlights first has right of way',
-      ],
-      0,
-      'Right-of-way rules require yielding to the vehicle arriving first, or to the vehicle on your right when arriving simultaneously.',
-    ),
-    (
-      'Speed & Following Distance',
-      'Numbers & Distances',
-      true,
-      'In wet or slippery road conditions, what is the safest adjustment to your following distance?',
-      [
-        'Increase following gap to at least 4–6 seconds (or more for heavy loads)',
-        'Cut following gap in half to stay out of spray',
-        'Follow closely behind a large vehicle to block wind and rain',
-        'Following distance does not need to change if ABS is fitted',
-      ],
-      0,
-      'Wet pavement increases stopping distance significantly, so expanding your time gap provides vital reaction and braking margin.',
-    ),
-    (
-      'Hazard Perception',
-      'Safety & Procedures',
-      true,
-      'Approaching a parked car with brake lights on or a front wheel turned toward the lane, what should you do?',
-      [
-        'Cover the brake, create space, and prepare for sudden movement',
-        'Accelerate past immediately before the driver reacts',
-        'Honk continuously until the vehicle moves',
-        'Straddle the center line without checking mirrors',
-      ],
-      0,
-      'Parked or stopped vehicles can pull out or open doors unexpectedly—scan early, create lateral space, and cover the brake.',
-    ),
-    (
-      'Night & Visibility',
-      'Safety & Procedures',
-      false,
-      'When driving at night with high beams on and meeting an oncoming vehicle, when should you dip to low beams?',
-      [
-        'Early enough to avoid dazzling the oncoming driver (typically ~150m / 500ft)',
-        'Only after passing the oncoming driver',
-        'Only if the oncoming driver flashes high beams twice',
-        'Never dip high beams on rural roads',
-      ],
-      0,
-      'Dipping headlights early prevents temporary glare blindness for oncoming drivers and keeps your own vision controlled.',
-    ),
-    (
-      'Rail & School Zones',
-      'Numbers & Distances',
-      true,
-      'At a railway level crossing when warning lights begin flashing, what is required?',
-      [
-        'Stop safely before the stop line/gates and wait until signals stop and tracks are clear',
-        'Speed across before the barrier lowers completely',
-        'Proceed if no train whistle is heard within 5 seconds',
-        'Stop on the tracks only if traffic ahead is slow',
-      ],
-      0,
-      'Never cross or stop on railway tracks when warning signals activate—another train may also be approaching.',
-    ),
-    (
-      'Skids & Braking',
-      'Safety & Procedures',
-      false,
-      'If your vehicle begins to skid or lose rear/front traction, what is the core principle?',
-      [
-        'Steer smoothly in the direction you want to go and avoid harsh sudden inputs',
-        'Slam the brakes hard and yank the steering wheel opposite',
-        'Shift into neutral and turn off the ignition immediately',
-        'Pump the parking brake at highway speed',
-      ],
-      0,
-      'Smooth steering toward your intended path and controlled braking/throttle help regain tire grip.',
-    ),
-  ];
-
-  final vehicleNotes = {
-    'Car': 'Passenger car dynamics, blind spots around SUVs/trucks, and smooth lane discipline.',
-    'Motorcycle': 'Rider visibility, crosswinds, surface hazards (gravel, metal plates, wet markings), and balanced braking.',
-    'Truck': 'Heavy vehicle stopping distances, wide off-tracking turns, brake/load stability, and blind-spot no-zones.',
-  };
-
-  for (final r in regions) {
-    for (final v in vehicles) {
-      for (int i = 0; i < scenarios.length; i++) {
-        final sc = scenarios[i];
-        for (int rep = 1; rep <= 6; rep++) {
-          if (bank.length >= 1000) return bank;
-          final id = 'gen_${r}_${v}_${i}_$rep';
-          if (seenIds.contains(id)) continue;
-          seenIds.add(id);
-
-          final qText = rep == 1
-              ? '[$r • $v] ${sc.$4}'
-              : '[$r • $v • Drill #$rep] ${sc.$4}';
-
-          bank.add(
-            Question(
-              id: id,
-              region: r,
-              vehicle: v,
-              category: sc.$1,
-              trapType: sc.$2,
-              isTrap: sc.$3,
-              question: qText,
-              options: List<String>.from(sc.$5),
-              correctIndex: sc.$6,
-              explanation: '${sc.$7} ($v tip: ${vehicleNotes[v]})',
-            ),
-          );
-        }
-      }
+  for (final q in loadedQuestions) {
+    final cleanId = q.id.trim();
+    final cleanPrompt = q.question.trim().toLowerCase();
+    if (cleanId.isEmpty || cleanPrompt.isEmpty || q.options.length < 2) {
+      continue;
     }
-  }
-
-  int extra = 1;
-  while (bank.length < 1000) {
-    final r = regions[extra % regions.length];
-    final v = vehicles[extra % vehicles.length];
-    final sc = scenarios[extra % scenarios.length];
-    final id = 'gen_extra_$extra';
-    if (!seenIds.contains(id)) {
-      seenIds.add(id);
-      bank.add(
-        Question(
-          id: id,
-          region: r,
-          vehicle: v,
-          category: sc.$1,
-          trapType: sc.$2,
-          isTrap: sc.$3,
-          question: '[$r • $v • Set $extra] ${sc.$4}',
-          options: List<String>.from(sc.$5),
-          correctIndex: sc.$6,
-          explanation: '${sc.$7} ($v tip: ${vehicleNotes[v]})',
-        ),
-      );
+    if (seenIds.contains(cleanId) || seenPrompts.contains(cleanPrompt)) {
+      continue;
     }
-    extra++;
+    seenIds.add(cleanId);
+    seenPrompts.add(cleanPrompt);
+    bank.add(q);
   }
 
   return bank;
@@ -760,7 +620,7 @@ class _MainShellState extends State<MainShell> {
         }
       }
 
-      final parsedQuestions = buildExpandedQuestionBank(loadedQuestions);
+      final parsedQuestions = buildVerifiedQuestionBank(loadedQuestions);
 
       final todayKey = _todayString();
       final lastOpenDay = prefs.getString('last_open_day');
@@ -1236,8 +1096,8 @@ class _MainShellState extends State<MainShell> {
         'Switch between US, UK, and Canada, and filter by Car, Motorcycle, or Truck.'
       ),
       (
-        '2. Up to 50-Q Mock & 1,000 Practice Bank',
-        'Run timed mock exams up to 50 questions and practice across a 1,000-question bank with trap alerts.'
+        '2. Timed Mocks & Verified Question Bank',
+        'Run timed mock exams and practice unique US, UK, and Canada questions with trap alerts and rule explanations.'
       ),
       (
         '3. Master Mistakes in Review',
@@ -1620,7 +1480,7 @@ class _MainShellState extends State<MainShell> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Timed simulation with up to $actualMockCount questions (${_allQuestions.length}-question bank). Pass mark: $passPct%.',
+                'Timed simulation with up to $actualMockCount questions (${_allQuestions.length} verified questions in bank). Pass mark: $passPct%.',
                 style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.35),
               ),
               const SizedBox(height: 12),
@@ -1822,7 +1682,7 @@ class _MainShellState extends State<MainShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'READINESS • BANK: ${_allQuestions.length} QUESTIONS',
+                  'READINESS • VERIFIED BANK: ${_allQuestions.length} QUESTIONS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
