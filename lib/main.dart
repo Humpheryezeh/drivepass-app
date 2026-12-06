@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const bool kEnableAds = true;
+const bool kEnableAds = false;
 const String kAdMobAppId = 'ca-app-pub-6157838636757963~3047764221';
 const String kBannerAdUnitId = 'ca-app-pub-6157838636757963/9557332255';
 const String kInterstitialAdUnitId = 'ca-app-pub-6157838636757963/7861107206';
