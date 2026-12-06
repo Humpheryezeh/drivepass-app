@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const String kDrivePassPrivacyPolicyUrl =
     'https://sites.google.com/view/drivepass/';
@@ -694,7 +695,7 @@ const List<RoadSignItem> kRoadSigns = [
     type: 'Warning',
     shape: 'diamond',
     symbol: 'RAIL',
-    title: 'Slow down, look both ways, and be prepared to stop for trains.',
+    title: 'Railway Crossing Ahead',
     meaning: 'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
@@ -1293,6 +1294,23 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  Future<void> _openPrivacyPolicyUrl() async {
+    final uri = Uri.parse(kDrivePassPrivacyPolicyUrl);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        _openPrivacySheet();
+      }
+    } catch (_) {
+      if (mounted) {
+        _openPrivacySheet();
+      }
+    }
+  }
+
   void _openPrivacySheet() {
     showModalBottomSheet(
       context: context,
@@ -1330,22 +1348,34 @@ class _MainShellState extends State<MainShell> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Clipboard.setData(
-                          const ClipboardData(text: kDrivePassPrivacyPolicyUrl),
-                        );
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Privacy Policy URL copied!'),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.copy_rounded, size: 18),
-                      label: const Text('Copy Privacy Policy URL'),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            _openPrivacyPolicyUrl();
+                          },
+                          icon: const Icon(Icons.open_in_browser_rounded, size: 18),
+                          label: const Text('Open in Browser'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Clipboard.setData(
+                            const ClipboardData(text: kDrivePassPrivacyPolicyUrl),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Privacy Policy URL copied!'),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded, size: 18),
+                        label: const Text('Copy'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   const Text(
@@ -2155,22 +2185,10 @@ class _MainShellState extends State<MainShell> {
                 leading: const Icon(Icons.privacy_tip_outlined),
                 title: const Text('Privacy Policy',
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text(kDrivePassPrivacyPolicyUrl),
-                trailing: IconButton(
-                  tooltip: 'Copy Privacy Policy URL',
-                  icon: const Icon(Icons.copy_rounded),
-                  onPressed: () {
-                    Clipboard.setData(
-                      const ClipboardData(text: kDrivePassPrivacyPolicyUrl),
-                    );
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Privacy Policy URL copied!'),
-                      ),
-                    );
-                  },
-                ),
-                onTap: _openPrivacySheet,
+                subtitle: const Text('Tap to read online • sites.google.com/view/drivepass'),
+                trailing: const Icon(Icons.open_in_new_rounded),
+                onTap: _openPrivacyPolicyUrl,
+                onLongPress: _openPrivacySheet,
               ),
             ],
           ),
