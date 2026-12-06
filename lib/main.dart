@@ -5,12 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'services/notification_service.dart';
 
 const String kDrivePassPrivacyPolicyUrl =
     'https://sites.google.com/view/drivepass/';
 
-void main() {
+const int kDailyReminderNotificationId = 1001;
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.instance.init(
+    onTap: (response) {
+      debugPrint('Notification tapped. Payload: ${response.payload}');
+    },
+  );
   runApp(const DrivePassApp());
 }
 
@@ -237,7 +245,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'octagon',
     symbol: 'STOP',
     title: 'Stop Sign',
-    meaning: 'Come to a complete stop behind the stop line or crosswalk; yield to all cross traffic and pedestrians.',
+    meaning:
+        'Come to a complete stop behind the stop line or crosswalk; yield to all cross traffic and pedestrians.',
   ),
   RoadSignItem(
     id: 'us_s2',
@@ -246,7 +255,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: 'YIELD',
     title: 'Yield Sign',
-    meaning: 'Slow down and be prepared to stop; let cross traffic or merging vehicles pass before proceeding.',
+    meaning:
+        'Slow down and be prepared to stop; let cross traffic or merging vehicles pass before proceeding.',
   ),
   RoadSignItem(
     id: 'us_s3',
@@ -255,7 +265,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: 'NO',
     title: 'Do Not Enter',
-    meaning: 'Do not enter a roadway or ramp from this direction—typically posted on one-way streets and exit ramps.',
+    meaning:
+        'Do not enter a roadway or ramp from this direction—typically posted on one-way streets and exit ramps.',
   ),
   RoadSignItem(
     id: 'us_s4',
@@ -282,7 +293,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: '7%',
     title: 'Steep Downgrade Ahead',
-    meaning: 'Shift to a lower gear before descending and use controlled snub braking to prevent brake fade.',
+    meaning:
+        'Shift to a lower gear before descending and use controlled snub braking to prevent brake fade.',
   ),
   RoadSignItem(
     id: 'us_s7',
@@ -291,7 +303,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: '13\'6"',
     title: 'Low Clearance Ahead',
-    meaning: 'Bridge or overhead structure height limit. Never pass if your vehicle exceeds posted height.',
+    meaning:
+        'Bridge or overhead structure height limit. Never pass if your vehicle exceeds posted height.',
   ),
   RoadSignItem(
     id: 'us_s8',
@@ -300,7 +313,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'SLIP',
     title: 'Slippery When Wet',
-    meaning: 'Pavement loses traction when damp or wet; reduce speed and avoid sudden braking or steering.',
+    meaning:
+        'Pavement loses traction when damp or wet; reduce speed and avoid sudden braking or steering.',
   ),
   RoadSignItem(
     id: 'us_s9',
@@ -309,7 +323,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'MERGE',
     title: 'Merging Traffic Ahead',
-    meaning: 'Traffic is joining from an adjacent lane or ramp; adjust speed and share space safely.',
+    meaning:
+        'Traffic is joining from an adjacent lane or ramp; adjust speed and share space safely.',
   ),
   RoadSignItem(
     id: 'us_s10',
@@ -318,7 +333,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'pentagon',
     symbol: 'SCH',
     title: 'School Zone / Crossing',
-    meaning: 'Five-sided school sign warning of children or crossings ahead; obey reduced speed limits when active.',
+    meaning:
+        'Five-sided school sign warning of children or crossings ahead; obey reduced speed limits when active.',
   ),
   RoadSignItem(
     id: 'us_s11',
@@ -327,7 +343,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'blue_circle',
     symbol: 'WEIGH',
     title: 'Weigh Station / Inspection',
-    meaning: 'Commercial motor vehicles must enter open weigh stations for weight and safety compliance checks.',
+    meaning:
+        'Commercial motor vehicles must enter open weigh stations for weight and safety compliance checks.',
   ),
   RoadSignItem(
     id: 'us_s12',
@@ -336,7 +353,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'HOV',
     title: 'HOV / Carpool Lane',
-    meaning: 'Reserved for vehicles meeting minimum occupancy or posted exemptions during active hours.',
+    meaning:
+        'Reserved for vehicles meeting minimum occupancy or posted exemptions during active hours.',
   ),
 
   // UK Signs
@@ -347,7 +365,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: '',
     title: 'No Vehicles Permitted',
-    meaning: 'A blank white circle with a red border prohibits all vehicles from entering.',
+    meaning:
+        'A blank white circle with a red border prohibits all vehicles from entering.',
   ),
   RoadSignItem(
     id: 'uk_s2',
@@ -356,7 +375,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: '60',
     title: 'Maximum Speed Limit (60 mph)',
-    meaning: 'Do not exceed 60 mph. Circular signs with red borders give mandatory prohibitory orders.',
+    meaning:
+        'Do not exceed 60 mph. Circular signs with red borders give mandatory prohibitory orders.',
   ),
   RoadSignItem(
     id: 'uk_s3',
@@ -365,7 +385,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: 'ENTRY',
     title: 'No Entry for Vehicular Traffic',
-    meaning: 'Red circle with white horizontal bar: do not enter except where permitted.',
+    meaning:
+        'Red circle with white horizontal bar: do not enter except where permitted.',
   ),
   RoadSignItem(
     id: 'uk_s4',
@@ -383,7 +404,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: '!',
     title: 'Other Danger / Hazard Ahead',
-    meaning: 'Red-bordered triangular signs warn of road hazards ahead—slow down and scan early.',
+    meaning:
+        'Red-bordered triangular signs warn of road hazards ahead—slow down and scan early.',
   ),
   RoadSignItem(
     id: 'uk_s6',
@@ -392,7 +414,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: 'GIVE WAY',
     title: 'Give Way Ahead',
-    meaning: 'Triangular Give Way sign ahead: prepare to give way to traffic on the major road or roundabout.',
+    meaning:
+        'Triangular Give Way sign ahead: prepare to give way to traffic on the major road or roundabout.',
   ),
   RoadSignItem(
     id: 'uk_s7',
@@ -401,7 +424,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: 'BEND',
     title: 'Sharp Bend / Double Bend Ahead',
-    meaning: 'Approach bend at a safe speed suited to visibility and road surface.',
+    meaning:
+        'Approach bend at a safe speed suited to visibility and road surface.',
   ),
   RoadSignItem(
     id: 'uk_s8',
@@ -410,7 +434,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: 'SLIP',
     title: 'Slippery Road Surface Ahead',
-    meaning: 'Reduce speed and avoid abrupt braking, acceleration, or steering.',
+    meaning:
+        'Reduce speed and avoid abrupt braking, acceleration, or steering.',
   ),
   RoadSignItem(
     id: 'uk_s9',
@@ -419,7 +444,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'blue_circle',
     symbol: '->|',
     title: 'Keep Left (Mandatory)',
-    meaning: 'Blue circular signs give positive mandatory instructions—pass on the left side.',
+    meaning:
+        'Blue circular signs give positive mandatory instructions—pass on the left side.',
   ),
   RoadSignItem(
     id: 'uk_s10',
@@ -428,7 +454,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'blue_circle',
     symbol: '->|R',
     title: 'Keep Right (Mandatory)',
-    meaning: 'Blue circular arrow sign directing traffic to pass on the right.',
+    meaning:
+        'Blue circular arrow sign directing traffic to pass on the right.',
   ),
   RoadSignItem(
     id: 'uk_s11',
@@ -437,7 +464,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'blue_circle',
     symbol: 'MIN 30',
     title: 'Minimum Speed Limit',
-    meaning: 'Maintain at least the indicated minimum speed unless road or traffic conditions prevent it.',
+    meaning:
+        'Maintain at least the indicated minimum speed unless road or traffic conditions prevent it.',
   ),
   RoadSignItem(
     id: 'uk_s12',
@@ -446,7 +474,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: 'RAIL',
     title: 'Level Crossing Without Gate/Barrier',
-    meaning: 'Look and listen carefully before crossing railway tracks; obey lights and signs.',
+    meaning:
+        'Look and listen carefully before crossing railway tracks; obey lights and signs.',
   ),
 
   // Canada Signs
@@ -457,7 +486,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'octagon',
     symbol: 'STOP',
     title: 'Stop Sign',
-    meaning: 'Come to a full stop at the stop line or before entering the intersection/crosswalk.',
+    meaning:
+        'Come to a full stop at the stop line or before entering the intersection/crosswalk.',
   ),
   RoadSignItem(
     id: 'ca_s2',
@@ -466,7 +496,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'triangle',
     symbol: 'YIELD',
     title: 'Yield Sign',
-    meaning: 'Let traffic in the intersection or on the intersecting road have the right of way.',
+    meaning:
+        'Let traffic in the intersection or on the intersecting road have the right of way.',
   ),
   RoadSignItem(
     id: 'ca_s3',
@@ -484,7 +515,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'red_circle',
     symbol: 'TURN',
     title: 'Turn Prohibited',
-    meaning: 'Turning in the direction shown by the barred arrow is prohibited.',
+    meaning:
+        'Turning in the direction shown by the barred arrow is prohibited.',
   ),
   RoadSignItem(
     id: 'ca_s5',
@@ -493,7 +525,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'pentagon',
     symbol: 'SCH',
     title: 'School Zone / Crossing',
-    meaning: 'Five-sided pentagonal sign warning of school zone or crossing ahead; watch for children and guards.',
+    meaning:
+        'Five-sided pentagonal sign warning of school zone or crossing ahead; watch for children and guards.',
   ),
   RoadSignItem(
     id: 'ca_s6',
@@ -502,7 +535,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'HOV',
     title: 'Reserved HOV / Bus Lane',
-    meaning: 'Diamond sign indicates a lane reserved for buses, bicycles, or high-occupancy vehicles as posted.',
+    meaning:
+        'Diamond sign indicates a lane reserved for buses, bicycles, or high-occupancy vehicles as posted.',
   ),
   RoadSignItem(
     id: 'ca_s7',
@@ -520,7 +554,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'MERGE',
     title: 'Traffic Merges Ahead',
-    meaning: 'Watch for vehicles entering from the side and adjust speed/lane position smoothly.',
+    meaning:
+        'Watch for vehicles entering from the side and adjust speed/lane position smoothly.',
   ),
   RoadSignItem(
     id: 'ca_s9',
@@ -538,7 +573,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'DEER',
     title: 'Wildlife / Deer Crossing',
-    meaning: 'Watch for wildlife crossing the road, especially at dawn, dusk, and night.',
+    meaning:
+        'Watch for wildlife crossing the road, especially at dawn, dusk, and night.',
   ),
   RoadSignItem(
     id: 'ca_s11',
@@ -556,7 +592,8 @@ const List<RoadSignItem> kRoadSigns = [
     shape: 'diamond',
     symbol: 'RAIL',
     title: 'Railway Crossing Ahead',
-    meaning: 'Slow down, look both ways, and be prepared to stop for trains.',
+    meaning:
+        'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
 
@@ -601,6 +638,21 @@ class _MainShellState extends State<MainShell> {
     _loadAllState();
   }
 
+  Future<void> _scheduleDailyReminderNotification(int hour, int minute) async {
+    final now = DateTime.now();
+    var scheduled = DateTime(now.year, now.month, now.day, hour, minute);
+    if (!scheduled.isAfter(now)) {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+    await NotificationService.instance.scheduleNotification(
+      id: kDailyReminderNotificationId,
+      title: 'DrivePass Daily Practice',
+      body: 'Time for a quick theory & road sign drill in your local timezone.',
+      scheduledDateTime: scheduled,
+      payload: 'daily_reminder',
+    );
+  }
+
   Future<void> _loadAllState() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -640,11 +692,13 @@ class _MainShellState extends State<MainShell> {
           ['US', 'UK', 'CA'].contains(savedRegion) ? savedRegion : 'US';
 
       final savedVehicle = prefs.getString('selected_vehicle') ?? 'All';
-      final validVehicle = ['All', 'Car', 'Motorcycle', 'Truck'].contains(savedVehicle)
-          ? savedVehicle
-          : 'All';
+      final validVehicle =
+          ['All', 'Car', 'Motorcycle', 'Truck'].contains(savedVehicle)
+              ? savedVehicle
+              : 'All';
 
-      final savedMockCount = (prefs.getInt('mock_question_count') ?? 20).clamp(5, 50);
+      final savedMockCount =
+          (prefs.getInt('mock_question_count') ?? 20).clamp(5, 50);
 
       Map<String, dynamic> decodedSrs = {};
       try {
@@ -773,6 +827,13 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _toggleDailyReminder(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
+    if (enabled) {
+      await NotificationService.instance.requestPermissions();
+      await _scheduleDailyReminderNotification(_reminderHour, _reminderMinute);
+    } else {
+      await NotificationService.instance
+          .cancelNotification(kDailyReminderNotificationId);
+    }
     await prefs.setBool('daily_reminder_enabled', enabled);
     if (mounted) {
       setState(() => _dailyReminderEnabled = enabled);
@@ -795,6 +856,8 @@ class _MainShellState extends State<MainShell> {
     );
     if (picked != null) {
       final prefs = await SharedPreferences.getInstance();
+      await NotificationService.instance.requestPermissions();
+      await _scheduleDailyReminderNotification(picked.hour, picked.minute);
       await prefs.setInt('reminder_hour', picked.hour);
       await prefs.setInt('reminder_minute', picked.minute);
       await prefs.setBool('daily_reminder_enabled', true);
@@ -1143,8 +1206,8 @@ class _MainShellState extends State<MainShell> {
                       Navigator.pop(ctx);
                     }
                   },
-                  child: Text(
-                      page == steps.length - 1 ? 'Get Started' : 'Next'),
+                  child:
+                      Text(page == steps.length - 1 ? 'Get Started' : 'Next'),
                 ),
               ],
             );
@@ -1216,7 +1279,8 @@ class _MainShellState extends State<MainShell> {
                             Navigator.pop(ctx);
                             _openPrivacyPolicyUrl();
                           },
-                          icon: const Icon(Icons.open_in_browser_rounded, size: 18),
+                          icon: const Icon(Icons.open_in_browser_rounded,
+                              size: 18),
                           label: const Text('Open in Browser'),
                         ),
                       ),
@@ -1267,12 +1331,10 @@ class _MainShellState extends State<MainShell> {
         filteredQuestions.isNotEmpty ? filteredQuestions : regionQuestions;
 
     final dueQuestions = effectivePool.where(_isQuestionDue).toList();
-    final weakQuestions = regionQuestions
-        .where((q) => _missedIds.contains(q.id))
-        .toList();
-    final bookmarkedQuestions = effectivePool
-        .where((q) => _bookmarkedIds.contains(q.id))
-        .toList();
+    final weakQuestions =
+        regionQuestions.where((q) => _missedIds.contains(q.id)).toList();
+    final bookmarkedQuestions =
+        effectivePool.where((q) => _bookmarkedIds.contains(q.id)).toList();
     final trapQuestions = effectivePool.where((q) => q.isTrap).toList();
 
     final pages = [
@@ -1308,7 +1370,10 @@ class _MainShellState extends State<MainShell> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.15),
+                color: Theme.of(context)
+                    .colorScheme
+                    .secondary
+                    .withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(Icons.speed_rounded,
@@ -1324,7 +1389,10 @@ class _MainShellState extends State<MainShell> {
             margin: const EdgeInsets.only(right: 6),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.14),
+              color: Theme.of(context)
+                  .colorScheme
+                  .secondary
+                  .withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -1333,7 +1401,8 @@ class _MainShellState extends State<MainShell> {
                     size: 16, color: Theme.of(context).colorScheme.secondary),
                 const SizedBox(width: 4),
                 Text('${_streakDays}d',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13)),
               ],
             ),
           ),
@@ -1347,7 +1416,10 @@ class _MainShellState extends State<MainShell> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.4),
                 ),
               ),
               child: Row(
@@ -1435,8 +1507,9 @@ class _MainShellState extends State<MainShell> {
     required List<Question> weakQuestions,
   }) {
     final passPct = _passThresholdPct(_selectedRegion);
-    final actualMockCount =
-        poolQuestions.length < _mockQuestionCount ? poolQuestions.length : _mockQuestionCount;
+    final actualMockCount = poolQuestions.length < _mockQuestionCount
+        ? poolQuestions.length
+        : _mockQuestionCount;
     final regionHistory = _examHistory
         .where((h) => h is Map && h['region'] == _selectedRegion)
         .toList();
@@ -1481,7 +1554,8 @@ class _MainShellState extends State<MainShell> {
               const SizedBox(height: 6),
               Text(
                 'Timed simulation with up to $actualMockCount questions (${_allQuestions.length} verified questions in bank). Pass mark: $passPct%.',
-                style: const TextStyle(color: Colors.white70, fontSize: 13.5, height: 1.35),
+                style: const TextStyle(
+                    color: Colors.white70, fontSize: 13.5, height: 1.35),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -1514,7 +1588,8 @@ class _MainShellState extends State<MainShell> {
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: Text(
                   'Start Mock ($actualMockCount Qs)',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 15),
                 ),
               ),
             ],
@@ -1724,7 +1799,8 @@ class _MainShellState extends State<MainShell> {
                   '$masteredCount / ${regionQuestions.length} mastered in filter • $_todayAnswered answered today',
                   style: const TextStyle(fontSize: 12.5),
                 ),
-                if (weakestCategory != null && byCategory[weakestCategory] != null) ...[
+                if (weakestCategory != null &&
+                    byCategory[weakestCategory] != null) ...[
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1757,8 +1833,10 @@ class _MainShellState extends State<MainShell> {
         Card(
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor:
-                  Theme.of(context).colorScheme.secondary.withValues(alpha: 0.16),
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .secondary
+                  .withValues(alpha: 0.16),
               child: Icon(Icons.auto_awesome_rounded,
                   color: Theme.of(context).colorScheme.secondary),
             ),
@@ -1817,7 +1895,8 @@ class _MainShellState extends State<MainShell> {
             const SizedBox(width: 6),
             Text(
               'Trap Question Training (${trapQuestions.length} Qs)',
-              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
+              style:
+                  const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -1839,7 +1918,8 @@ class _MainShellState extends State<MainShell> {
                   timed: false,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -1857,7 +1937,9 @@ class _MainShellState extends State<MainShell> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 13, height: 1.2),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            height: 1.2),
                       ),
                       const SizedBox(height: 4),
                       Text('${entry.value.length} trap Qs',
@@ -1986,7 +2068,8 @@ class _MainShellState extends State<MainShell> {
                 leading: const Icon(Icons.repeat_one_rounded),
                 title: const Text('Wrong Practice Mastery',
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Correct answers needed to clear a mistake'),
+                subtitle:
+                    const Text('Correct answers needed to clear a mistake'),
                 trailing: DropdownButton<int>(
                   value: _masteryRequired,
                   underline: const SizedBox.shrink(),
@@ -2011,13 +2094,15 @@ class _MainShellState extends State<MainShell> {
                 leading: const Icon(Icons.share_rounded),
                 title: const Text('Share with Friends',
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Copy invite text to share with study partners'),
+                subtitle:
+                    const Text('Copy invite text to share with study partners'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _shareWithFriends,
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.star_rate_rounded, color: Colors.amber),
+                leading:
+                    const Icon(Icons.star_rate_rounded, color: Colors.amber),
                 title: const Text('Rate the App',
                     style: TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text('Your rating: $_userRating / 5'),
@@ -2045,7 +2130,8 @@ class _MainShellState extends State<MainShell> {
                 leading: const Icon(Icons.privacy_tip_outlined),
                 title: const Text('Privacy Policy',
                     style: TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: const Text('Tap to read online • sites.google.com/view/drivepass'),
+                subtitle: const Text(
+                    'Tap to read online • sites.google.com/view/drivepass'),
                 trailing: const Icon(Icons.open_in_new_rounded),
                 onTap: _openPrivacyPolicyUrl,
                 onLongPress: _openPrivacySheet,
@@ -2433,8 +2519,7 @@ class _TrafficSignsScreenState extends State<TrafficSignsScreen> {
                           children: [
                             Text(sign.title,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 15)),
+                                    fontWeight: FontWeight.w800, fontSize: 15)),
                             const SizedBox(height: 4),
                             Text(sign.meaning,
                                 style: const TextStyle(fontSize: 13)),
@@ -2502,9 +2587,8 @@ class _RoadSignPainter extends CustomPainter {
         ..lineTo(center.dx, center.dy + r)
         ..lineTo(center.dx - r, center.dy)
         ..close();
-      fillPaint.color = sign.symbol == 'HOV'
-          ? Colors.blueGrey.shade900
-          : Colors.amber.shade500;
+      fillPaint.color =
+          sign.symbol == 'HOV' ? Colors.blueGrey.shade900 : Colors.amber.shade500;
       canvas.drawPath(path, fillPaint);
     }
 
@@ -2563,28 +2647,46 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
   Widget build(BuildContext context) {
     final Map<String, List<(String, String)>> guides = {
       'US': [
-        ('1. Learner Permit / CLP Knowledge Test',
-            'Pass written knowledge tests covering road rules, signs, and vehicle-specific sections (Car, Motorcycle endorsement, or CDL Truck/Air Brakes/Combination).'),
-        ('2. Vision & Medical Requirements',
-            'Meet state vision standards and complete required medical fitness checks for commercial or specialized licensing.'),
-        ('3. Behind-the-Wheel Training & Road Test',
-            'Complete required practice/training hours and pass the road/skills driving test.'),
+        (
+          '1. Learner Permit / CLP Knowledge Test',
+          'Pass written knowledge tests covering road rules, signs, and vehicle-specific sections (Car, Motorcycle endorsement, or CDL Truck/Air Brakes/Combination).'
+        ),
+        (
+          '2. Vision & Medical Requirements',
+          'Meet state vision standards and complete required medical fitness checks for commercial or specialized licensing.'
+        ),
+        (
+          '3. Behind-the-Wheel Training & Road Test',
+          'Complete required practice/training hours and pass the road/skills driving test.'
+        ),
       ],
       'UK': [
-        ('1. Provisional Licence & Eligibility',
-            'Apply for a provisional driving licence and meet minimum age and vision requirements for Car, Motorcycle, or Lorry/Truck.'),
-        ('2. Theory & Hazard Perception',
-            'Pass multiple-choice theory questions (86% target for standard theory) and hazard perception clips.'),
-        ('3. Practical Driving Test',
-            'Complete the practical driving test with road safety, independent driving, and vehicle control checks.'),
+        (
+          '1. Provisional Licence & Eligibility',
+          'Apply for a provisional driving licence and meet minimum age and vision requirements for Car, Motorcycle, or Lorry/Truck.'
+        ),
+        (
+          '2. Theory & Hazard Perception',
+          'Pass multiple-choice theory questions (86% target for standard theory) and hazard perception clips.'
+        ),
+        (
+          '3. Practical Driving Test',
+          'Complete the practical driving test with road safety, independent driving, and vehicle control checks.'
+        ),
       ],
       'CA': [
-        ('1. Vision & Written Knowledge Test',
-            'Pass vision screening and written tests on road signs and rules of the road for Car (G1), Motorcycle (M1), or commercial classes.'),
-        ('2. Graduated Licensing Practice',
-            'Follow graduated licensing rules and complete practice periods before advancing to road tests.'),
-        ('3. Road Test & Full Licence',
-            'Pass road driving evaluation to progress to full licensing privileges.'),
+        (
+          '1. Vision & Written Knowledge Test',
+          'Pass vision screening and written tests on road signs and rules of the road for Car (G1), Motorcycle (M1), or commercial classes.'
+        ),
+        (
+          '2. Graduated Licensing Practice',
+          'Follow graduated licensing rules and complete practice periods before advancing to road tests.'
+        ),
+        (
+          '3. Road Test & Full Licence',
+          'Pass road driving evaluation to progress to full licensing privileges.'
+        ),
       ],
     };
 
@@ -2614,11 +2716,9 @@ class _ExamInfoScreenState extends State<ExamInfoScreen> {
                     children: [
                       Text(step.$1,
                           style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15.5)),
+                              fontWeight: FontWeight.w800, fontSize: 15.5)),
                       const SizedBox(height: 6),
-                      Text(step.$2,
-                          style: const TextStyle(fontSize: 13.5)),
+                      Text(step.$2, style: const TextStyle(fontSize: 13.5)),
                     ],
                   ),
                 ),
@@ -2946,7 +3046,8 @@ class _QuizScreenState extends State<QuizScreen> {
           if (_chosen != null) ...[
             const SizedBox(height: 10),
             Card(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.10),
+              color:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.10),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -3083,8 +3184,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ),
           if (_bonusTipsUnlocked)
             Card(
-              color:
-                  Theme.of(context).colorScheme.secondary.withValues(alpha: 0.12),
+              color: Theme.of(context)
+                  .colorScheme
+                  .secondary
+                  .withValues(alpha: 0.12),
               child: const Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
