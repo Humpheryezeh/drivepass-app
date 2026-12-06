@@ -1,662 +1,616 @@
 [
   {
-    "id": "us_1",
+    "id": "us_car_01",
     "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Numbers & Distances",
+    "vehicle": "Car",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
     "isTrap": true,
-    "question": "When driving a commercial vehicle in heavy rain, by how much should you reduce your speed?",
-    "options": ["By 5 mph", "By about one-third", "By half", "Only when visibility drops below 50 feet"],
-    "correctIndex": 1,
-    "explanation": "FMCSA guidance recommends cutting speed by about one-third on wet roads and by half or more on packed snow."
-  },
-  {
-    "id": "us_2",
-    "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "What is the minimum tread depth required on front steering axle tires of a commercial motor vehicle?",
-    "options": ["2/32 inch", "1/32 inch", "4/32 inch", "6/32 inch"],
-    "correctIndex": 2,
-    "explanation": "Front steering tires require at least 4/32 inch tread depth in every major groove; all other tires require at least 2/32 inch."
-  },
-  {
-    "id": "us_3",
-    "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "How far ahead should you look while driving a commercial vehicle on the highway?",
-    "options": ["3 to 5 seconds", "1 car length per 10 mph", "20 to 25 seconds", "12 to 15 seconds"],
-    "correctIndex": 3,
-    "explanation": "Scanning 12 to 15 seconds ahead—roughly a quarter mile at highway speed—gives you time to spot hazards and plan lane adjustments early."
-  },
-  {
-    "id": "us_4",
-    "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "If you are driving a 40-foot vehicle at 50 mph, how many seconds of following distance should you maintain in good conditions?",
-    "options": ["5 seconds", "2 seconds", "3 seconds", "8 seconds"],
+    "question": "You are approaching a four-way stop and another car arrives at the exact same moment to your right. Who has the right of way?",
+    "options": [
+      "The driver on the right",
+      "The driver on the left",
+      "Whoever arrives second",
+      "The vehicle making a left turn"
+    ],
     "correctIndex": 0,
-    "explanation": "Keep at least 1 second per 10 feet of vehicle length (4 seconds for 40 feet), plus 1 extra second when traveling above 40 mph."
+    "explanation": "When two vehicles reach an uncontrolled or all-way stop at the same time, the driver on the right has the right of way."
   },
   {
-    "id": "us_5",
+    "id": "us_car_02",
     "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Numbers & Distances",
-    "isTrap": false,
-    "question": "Where should warning triangles be placed when stopped on a divided highway or one-way road?",
-    "options": ["100 feet ahead and 100 feet behind", "10 feet, 100 feet, and 200 feet behind the vehicle", "50 feet, 150 feet, and 300 feet behind", "20 feet and 100 feet behind"],
-    "correctIndex": 1,
-    "explanation": "On a one-way or divided highway, place reflective triangles at 10 feet, 100 feet, and 200 feet facing oncoming traffic."
-  },
-  {
-    "id": "us_6",
-    "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What does checking mirrors every 5 to 8 seconds help you catch early?",
-    "options": ["Speed trap cameras", "Tailgaters, blind-spot traffic, and tire or cargo issues", "GPS rerouting alerts", "Engine oil temperature changes"],
-    "correctIndex": 1,
-    "explanation": "Checking mirrors regularly every 5 to 8 seconds lets you track traffic closing from behind and spot smoke, leaning cargo, or flat tires early."
-  },
-  {
-    "id": "us_7",
-    "region": "US",
-    "category": "CDL General Knowledge",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What is the safest way to handle a steep downgrade in a heavy commercial vehicle?",
-    "options": ["Shift to neutral to save fuel", "Select a lower gear before starting down and use controlled braking", "Ride the service brakes continuously from top to bottom", "Turn off the engine to cool the brakes"],
-    "correctIndex": 1,
-    "explanation": "Choose a safe low gear before descending so engine compression helps hold speed, and apply firm 'snub' braking rather than riding the pedal."
-  },
-  {
-    "id": "us_8",
-    "region": "US",
-    "category": "CDL Air Brakes",
+    "vehicle": "Car",
+    "category": "Speed & Following Distance",
     "trapType": "Numbers & Distances",
     "isTrap": true,
-    "question": "At what air pressure range must the low air pressure warning signal activate before the brakes fail?",
-    "options": ["20 to 40 psi", "85 to 100 psi", "55 to 75 psi", "100 to 125 psi"],
-    "correctIndex": 2,
-    "explanation": "The low air warning light or buzzer must trigger before tank pressure drops below 55 to 75 psi."
-  },
-  {
-    "id": "us_9",
-    "region": "US",
-    "category": "CDL Air Brakes",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "At what pressure range do spring brakes automatically apply on most commercial vehicles?",
-    "options": ["60 to 80 psi", "20 to 45 psi", "85 to 100 psi", "10 to 15 psi"],
-    "correctIndex": 1,
-    "explanation": "When tank pressure falls into the 20 to 45 psi range, air pressure can no longer hold back the heavy springs and spring brakes engage."
-  },
-  {
-    "id": "us_10",
-    "region": "US",
-    "category": "CDL Air Brakes",
-    "trapType": "Numbers & Distances",
-    "isTrap": false,
-    "question": "What is the maximum allowable air leakage rate per minute for a single vehicle with the engine off and service brakes applied?",
-    "options": ["1 psi in one minute", "6 psi in one minute", "10 psi in one minute", "3 psi in one minute"],
-    "correctIndex": 3,
-    "explanation": "After initial pressure drop, air loss with service brakes applied should not exceed 3 psi in one minute for a single vehicle."
-  },
-  {
-    "id": "us_11",
-    "region": "US",
-    "category": "CDL Air Brakes",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "Why should you drain air tanks at the end of each working day?",
-    "options": ["To reset the governor cut-out pressure", "To remove water and compressor oil that can freeze or damage valves", "To release spring brake tension overnight", "To cool down the brake drums"],
-    "correctIndex": 1,
-    "explanation": "Water and oil condense inside air tanks; draining them daily prevents valve corrosion and stops moisture from freezing in cold weather."
-  },
-  {
-    "id": "us_12",
-    "region": "US",
-    "category": "CDL Air Brakes",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What does the air compressor governor control?",
-    "options": ["How fast the service brakes release", "The slack adjuster pushrod travel", "When the air compressor pumps air into the storage tanks", "The tractor protection valve"],
-    "correctIndex": 2,
-    "explanation": "The governor controls when pumping starts (cut-in, typically ~100 psi) and stops (cut-out, typically ~125 psi)."
-  },
-  {
-    "id": "us_13",
-    "region": "US",
-    "category": "CDL Air Brakes",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What is 'brake fade' on a long downhill grade?",
-    "options": ["When air tanks over-pressurize past 150 psi", "Loss of stopping power when brakes overheat from excessive use", "When ABS pulses on dry asphalt", "When the parking brake valve sticks open"],
-    "correctIndex": 1,
-    "explanation": "Overheated brake drums and linings expand and lose friction, causing severe brake fade if you rely too heavily on service brakes."
-  },
-  {
-    "id": "us_14",
-    "region": "US",
-    "category": "CDL Air Brakes",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What does an Anti-Lock Braking System (ABS) do during hard braking?",
-    "options": ["Eliminates the need for safe following distance", "Prevents wheel lockup so you keep steering control on slick surfaces", "Replaces the need to check slack adjusters", "Disables spring brakes automatically"],
-    "correctIndex": 1,
-    "explanation": "ABS modulates brake pressure at each wheel to prevent skidding and lockup while preserving steering control."
-  },
-  {
-    "id": "us_15",
-    "region": "US",
-    "category": "Combination Vehicles",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "Which part of a tractor-trailer combination is most likely to swing out during a sharp turn?",
-    "options": ["The front bumper of the tractor", "The fifth wheel kingpin", "The rear of the trailer (off-tracking / tail swing)", "The landing gear"],
-    "correctIndex": 2,
-    "explanation": "Trailer rear wheels track inward (off-tracking), while rear overhang on long trailers can swing outward during tight turns."
-  },
-  {
-    "id": "us_16",
-    "region": "US",
-    "category": "Combination Vehicles",
-    "trapType": "Safety & Procedures",
-    "isTrap": true,
-    "question": "What color are the emergency and service air lines on a standard combination vehicle?",
-    "options": ["Blue for emergency, red for service", "Red for emergency, blue for service", "Yellow for emergency, green for service", "Black for both lines"],
-    "correctIndex": 1,
-    "explanation": "Standard glad-hand color coding uses red for the emergency (supply) line and blue for the service (control) line."
-  },
-  {
-    "id": "us_17",
-    "region": "US",
-    "category": "Combination Vehicles",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "After coupling a tractor to a semi-trailer, how should you test that the kingpin is locked into the fifth wheel jaws?",
-    "options": ["Drive 25 mph and slam the brakes", "Lower the landing gear to the ground", "Disconnect the red air line", "Pull the tractor gently forward against the locked trailer brakes"],
-    "correctIndex": 3,
-    "explanation": "Pull gently forward against locked trailer brakes (tug test) and visually verify the fifth wheel jaws are closed around the kingpin shank."
-  },
-  {
-    "id": "us_18",
-    "region": "US",
-    "category": "Combination Vehicles",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "When backing a trailer under good visibility, which direction is safest to turn?",
-    "options": ["Toward the passenger side (blind-side backing)", "Straight back without mirrors", "Toward the driver's side (sight-side backing)", "With the trailer supply valve pulled out"],
-    "correctIndex": 2,
-    "explanation": "Sight-side backing (toward the driver's side) gives you direct visibility of the trailer tail and clear mirror angles."
-  },
-  {
-    "id": "us_19",
-    "region": "US",
-    "category": "Combination Vehicles",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What happens if the emergency air line loses pressure while driving a combination vehicle?",
-    "options": ["Only the tractor front brakes work", "The trailer wheels free-wheel without braking", "The trailer emergency spring brakes apply automatically", "The governor increases pressure to 150 psi"],
-    "correctIndex": 2,
-    "explanation": "Loss of air in the emergency line closes the tractor protection valve and triggers automatic trailer spring-brake application."
-  },
-  {
-    "id": "us_20",
-    "region": "US",
-    "category": "Combination Vehicles",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What is 'trailer jackknifing'?",
-    "options": ["When the tractor and trailer fold toward each other like a pocket knife", "When a trailer tire blows out on a straight road", "When fifth wheel grease dries out", "When landing gear cranks get stuck"],
+    "question": "Under ideal dry road conditions in a passenger car, what is the standard minimum following distance recommended by most US driver manuals?",
+    "options": [
+      "At least 3 to 4 seconds behind the vehicle ahead",
+      "1 car length for every 30 mph",
+      "Half a second at highway speed",
+      "No following gap is needed in slow traffic"
+    ],
     "correctIndex": 0,
-    "explanation": "Trailer jackknifing happens when trailer drive/wheel lockup causes the trailer to swing around against the tractor."
+    "explanation": "A 3-to-4-second following gap gives passenger car drivers time to spot hazards, react, and brake safely—and should increase in bad weather or heavy traffic."
   },
   {
-    "id": "uk_1",
-    "region": "UK",
-    "category": "Stopping & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "What is the typical overall stopping distance at 70 mph on a dry road according to the Highway Code?",
-    "options": ["53 metres (175 feet)", "73 metres (240 feet)", "96 metres (315 feet)", "120 metres (395 feet)"],
-    "correctIndex": 2,
-    "explanation": "At 70 mph, typical thinking distance is 21m plus 75m braking distance, equalling 96 metres (315 feet)."
-  },
-  {
-    "id": "uk_2",
-    "region": "UK",
-    "category": "Stopping & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "How much can stopping distances increase in icy conditions?",
-    "options": ["Twice as far", "Three times as far", "By 25 percent", "Up to ten times"],
-    "correctIndex": 3,
-    "explanation": "Ice can increase stopping distances up to 10 times compared with dry road conditions."
-  },
-  {
-    "id": "uk_3",
-    "region": "UK",
-    "category": "Stopping & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "What is the minimum legal tread depth for car tyres across the central three-quarters of the breadth?",
-    "options": ["1.0 mm", "1.6 mm", "2.5 mm", "3.0 mm"],
-    "correctIndex": 1,
-    "explanation": "UK law requires at least 1.6 mm of tread across the central three-quarters of the tyre width all the way around."
-  },
-  {
-    "id": "uk_4",
-    "region": "UK",
-    "category": "Stopping & Safety",
+    "id": "us_car_03",
+    "region": "US",
+    "vehicle": "Car",
+    "category": "Rail & School Zones",
     "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "You are following a large lorry on a wet road. Spray makes it hard to see. What should you do?",
-    "options": ["Move closer into its slipstream", "Flash your headlights repeatedly", "Drop back until you can see better", "Overtake immediately on the left"],
-    "correctIndex": 2,
-    "explanation": "Increasing your following gap gets you out of heavy spray and gives you clearer sightlines and stopping time."
+    "isTrap": true,
+    "question": "On a two-lane undivided road, a school bus stops ahead with red lights flashing and its stop arm extended. What must you do?",
+    "options": [
+      "Stop and wait until the lights stop flashing and the bus moves or signals",
+      "Slow to 15 mph and pass carefully on the left",
+      "Pass only if no children are visible outside",
+      "Sound your horn to alert the bus driver"
+    ],
+    "correctIndex": 0,
+    "explanation": "Traffic in both directions on an undivided two-lane road must stop for a school bus displaying flashing red lights and an extended stop signal."
   },
   {
-    "id": "uk_5",
-    "region": "UK",
-    "category": "Stopping & Safety",
+    "id": "us_car_04",
+    "region": "US",
+    "vehicle": "Car",
+    "category": "Night & Visibility",
     "trapType": "Numbers & Distances",
     "isTrap": false,
-    "question": "What is the national speed limit for a car on a single carriageway road unless signs show otherwise?",
-    "options": ["70 mph", "50 mph", "60 mph", "40 mph"],
-    "correctIndex": 2,
-    "explanation": "Unless a lower limit is signed, the national speed limit for cars is 60 mph on single carriageways and 70 mph on dual carriageways and motorways."
+    "question": "When driving at night with high beams on, at what distance should you switch to low beams when approaching an oncoming vehicle?",
+    "options": [
+      "About 500 feet before meeting the oncoming vehicle",
+      "Right as your bumpers align",
+      "Only if the oncoming driver has fog lights on",
+      "At least 50 feet behind a car you are passing"
+    ],
+    "correctIndex": 0,
+    "explanation": "Switching to low beams around 500 feet ahead prevents blinding the oncoming driver while keeping the road ahead visible."
   },
   {
-    "id": "uk_6",
-    "region": "UK",
-    "category": "Stopping & Safety",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "When should you use dipped headlights rather than full beam in fog or falling snow?",
-    "options": ["Never—fog lights are only for night time", "Use dipped headlights so light doesn't reflect back off fog or snow", "Use full beam for maximum reach", "Turn all lights off to avoid glare"],
-    "correctIndex": 1,
-    "explanation": "Full beam reflects off fog or snow droplets back into your eyes; dipped headlights (and fog lights when visibility drops below 100m) work better."
-  },
-  {
-    "id": "uk_7",
-    "region": "UK",
-    "category": "Stopping & Safety",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What is the two-second rule used for?",
-    "options": ["Checking tyre pressure", "Maintaining a safe following gap behind the vehicle ahead on dry roads", "Yielding at pedestrian crossings", "Timing indicator flashes"],
-    "correctIndex": 1,
-    "explanation": "Pick a fixed landmark and count two seconds after the vehicle ahead passes it—double that gap in wet weather."
-  },
-  {
-    "id": "uk_8",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
+    "id": "us_moto_01",
+    "region": "US",
+    "vehicle": "Motorcycle",
+    "category": "Hazard Perception",
     "trapType": "Safety & Procedures",
     "isTrap": true,
-    "question": "What shape are UK traffic signs that give orders (mandatory instructions)?",
-    "options": ["Triangular", "Rectangular", "Circular", "Octagonal"],
-    "correctIndex": 2,
-    "explanation": "Circular signs give orders: red circles usually prohibit movements, while blue circles usually give positive instructions."
+    "question": "As a motorcyclist riding along a lane with parked cars on the right, which lane position generally gives you the best visibility and space cushion from opening doors?",
+    "options": [
+      "The left portion of the lane (away from parked cars and oncoming blind spots)",
+      "Right next to the curb beside parked doors",
+      "Weaving between parked cars and the center line",
+      "Riding directly on painted lane stripes"
+    ],
+    "correctIndex": 0,
+    "explanation": "Staying toward the left side of the lane increases space from parked cars and helps you see ahead while remaining visible—though you must adjust if oncoming traffic crowds the center."
   },
   {
-    "id": "uk_9",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
+    "id": "us_moto_02",
+    "region": "US",
+    "vehicle": "Motorcycle",
+    "category": "Skids & Braking",
     "trapType": "Safety & Procedures",
     "isTrap": true,
-    "question": "What does a circular sign with a red border and a white background showing no symbol mean?",
-    "options": ["National speed limit applies", "Clearway—no stopping", "No vehicles", "End of restriction"],
-    "correctIndex": 2,
-    "explanation": "A blank white circle bordered in red means no vehicles are permitted."
+    "question": "Why should a motorcycle rider be especially cautious on painted road markings, metal grating, or wet leaves?",
+    "options": [
+      "Those surfaces have much lower traction, especially when wet",
+      "They automatically lock the motorcycle suspension",
+      "They increase tire grip during hard cornering",
+      "They only affect motorcycles with passenger pillions"
+    ],
+    "correctIndex": 0,
+    "explanation": "Painted lines, rain grooves, steel plates, and leaves reduce tire traction sharply; avoid abrupt braking, acceleration, or sharp lean angles on them."
   },
   {
-    "id": "uk_10",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
+    "id": "us_moto_03",
+    "region": "US",
+    "vehicle": "Motorcycle",
+    "category": "Speed & Following Distance",
     "trapType": "Safety & Procedures",
     "isTrap": false,
-    "question": "What does a triangular sign with a red border indicate?",
-    "options": ["A mandatory speed limit", "Tourist information", "A warning of a hazard ahead", "A motorway exit"],
-    "correctIndex": 2,
-    "explanation": "Red-bordered triangles are warning signs that alert drivers to hazards ahead."
+    "question": "Before entering a sharp curve on a motorcycle, when is the safest time to complete most of your braking?",
+    "options": [
+      "Before leaning into the curve, while the bike is still upright",
+      "Mid-turn while leaned at maximum angle",
+      "Only after exiting the curve",
+      "By dragging the front brake all the way through the apex"
+    ],
+    "correctIndex": 0,
+    "explanation": "Braking hard while leaned over uses traction needed for cornering and can cause the tires to slide; adjust speed before turning in."
   },
   {
-    "id": "uk_11",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What do red flashing lights at a level crossing mean?",
-    "options": ["Slow down and cross if no train is visible", "Only heavy goods vehicles must stop", "You must stop behind the white line and wait", "Proceed with caution at 10 mph"],
-    "correctIndex": 2,
-    "explanation": "Flashing red lights mean a train is coming—stop before the stop line and remain stopped until the lights go out."
-  },
-  {
-    "id": "uk_12",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
+    "id": "us_moto_04",
+    "region": "US",
+    "vehicle": "Motorcycle",
+    "category": "Right of Way",
     "trapType": "Safety & Procedures",
     "isTrap": true,
-    "question": "What colour are the reflective studs (cat's eyes) between the hard shoulder and the left-hand lane of a motorway?",
-    "options": ["Amber", "White", "Green", "Red"],
-    "correctIndex": 3,
-    "explanation": "Red studs mark the left boundary next to the hard shoulder, white marks lane lines, amber marks the central reservation, and green marks slip roads."
+    "question": "Why are left-turning drivers at intersections a major hazard for motorcyclists?",
+    "options": [
+      "Drivers often misjudge a motorcycle's speed and closing distance or fail to see it",
+      "Motorcycles are legally barred from crossing intersections",
+      "Left-turning cars always have priority over straight traffic",
+      "Headlights reduce visibility in daytime traffic"
+    ],
+    "correctIndex": 0,
+    "explanation": "A motorcycle's narrow profile makes speed and distance harder for turning drivers to judge; scan intersections early, cover controls, and never assume you were seen."
   },
   {
-    "id": "uk_13",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What do double white lines where the line nearest to you is solid mean?",
-    "options": ["You may cross to overtake slow cyclists", "You must not cross or straddle them unless safe to pass a stationary vehicle/hazard as permitted", "Parking is allowed for 20 minutes", "Bus lane operating hours"],
-    "correctIndex": 1,
-    "explanation": "If the solid line is closer to you, you must not cross it to overtake other moving vehicles."
-  },
-  {
-    "id": "uk_14",
-    "region": "UK",
-    "category": "Road & Traffic Signs",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What does a green traffic light mean when approaching a junction?",
-    "options": ["Go straight through regardless of pedestrians", "You may go if the way is clear—still watch for road users crossing", "Speed up to beat amber", "Stop and wait for a green arrow"],
-    "correctIndex": 1,
-    "explanation": "Green means proceed only if your exit and path are clear; always watch for turning traffic and crossing pedestrians."
-  },
-  {
-    "id": "uk_15",
-    "region": "UK",
-    "category": "Motorway Rules",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "Which lane should you normally use on a three-lane motorway when there is no traffic ahead?",
-    "options": ["The middle lane", "The right-hand lane", "The left-hand lane", "Any lane at 70 mph"],
-    "correctIndex": 2,
-    "explanation": "Keep in the left-hand lane unless overtaking slower traffic, then return to the left lane."
-  },
-  {
-    "id": "uk_16",
-    "region": "UK",
-    "category": "Motorway Rules",
-    "trapType": "Safety & Procedures",
-    "isTrap": true,
-    "question": "What should you do if your vehicle breaks down on a motorway and you can reach the hard shoulder?",
-    "options": ["Stay inside the car with hazard lights on", "Place a warning triangle 10 metres behind your car", "Pull onto the hard shoulder, exit via the left door, and wait behind the barrier", "Walk along the carriageway to the next exit"],
-    "correctIndex": 2,
-    "explanation": "Get onto the hard shoulder, exit from the passenger/left side away from traffic, wait behind the barrier, and never place a warning triangle on a motorway."
-  },
-  {
-    "id": "uk_17",
-    "region": "UK",
-    "category": "Motorway Rules",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "When may you use the right-hand lane of a three-lane motorway if you are towing a trailer?",
-    "options": ["Whenever overtaking a lorry", "When traffic is moving below 50 mph", "Only when directed by police or signs due to lane closures", "At any time during off-peak hours"],
-    "correctIndex": 2,
-    "explanation": "Vehicles towing trailers cannot use the right-hand lane of a motorway with three or more lanes unless directed by signs or police."
-  },
-  {
-    "id": "uk_18",
-    "region": "UK",
-    "category": "Motorway Rules",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What do amber flashing lights on a motorway matrix sign warn you about?",
-    "options": ["The motorway ahead is closed to all traffic", "Roadworks have ended", "A hazard ahead—slow down and be prepared to change lane or stop", "You may exceed 70 mph safely"],
-    "correctIndex": 2,
-    "explanation": "Flashing amber signals warn of hazards ahead such as queues, incidents, or weather—reduce speed right away."
-  },
-  {
-    "id": "uk_19",
-    "region": "UK",
-    "category": "Motorway Rules",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "Who is NOT allowed to use a motorway in the UK?",
-    "options": ["Newly qualified drivers", "Cars with automatic transmission", "Cyclists, pedestrians, and motorcycles under 50 cc", "Vans under 3.5 tonnes"],
-    "correctIndex": 2,
-    "explanation": "Pedestrians, cyclists, horse riders, agricultural vehicles, and learner/low-power motorcycles under 50 cc are prohibited from motorways."
-  },
-  {
-    "id": "uk_20",
-    "region": "UK",
-    "category": "Motorway Rules",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What should you do when joining a motorway from a slip road?",
-    "options": ["Stop at the end of the slip road and wait for a gap", "Match your speed to traffic in the left lane and merge smoothly when safe", "Move straight to the middle lane", "Use hazard lights while merging"],
-    "correctIndex": 1,
-    "explanation": "Use the slip road to match motorway speed, check mirrors and blind spots, and merge smoothly into a safe gap."
-  },
-  {
-    "id": "ca_1",
-    "region": "CA",
-    "category": "Right-of-Way",
-    "trapType": "Safety & Procedures",
-    "isTrap": true,
-    "question": "When two vehicles arrive at an uncontrolled four-way stop at the exact same time, who has the right-of-way?",
-    "options": ["The vehicle on the left", "The larger vehicle", "The vehicle on the right", "The vehicle turning left"],
-    "correctIndex": 2,
-    "explanation": "At a four-way stop, if two drivers arrive at the same time, the driver on the left yields to the driver on the right."
-  },
-  {
-    "id": "ca_2",
-    "region": "CA",
-    "category": "Right-of-Way",
+    "id": "us_truck_01",
+    "region": "US",
+    "vehicle": "Truck",
+    "category": "Speed & Following Distance",
     "trapType": "Numbers & Distances",
     "isTrap": true,
-    "question": "What must you do when approaching a stopped school bus with its upper red lights flashing on an undivided highway?",
-    "options": ["Slow to 20 km/h and pass carefully", "Stop only if traveling behind the bus", "Stop at least 20 metres away in either direction until the lights stop flashing", "Honk to alert children before passing"],
-    "correctIndex": 2,
-    "explanation": "On an undivided road, traffic in both directions must stop at least 20 metres from a school bus flashing red lights until it moves or lights stop."
+    "question": "In a commercial heavy truck at highway speed, how does required following distance compare to a passenger car?",
+    "options": [
+      "It requires significantly more time and space (often 1 second per 10 feet of vehicle length plus extra at higher speeds)",
+      "It can be shorter because air brakes stop faster than car brakes",
+      "It stays the same regardless of load weight",
+      "It only increases when driving downhill"
+    ],
+    "correctIndex": 0,
+    "explanation": "Heavy commercial vehicles have far greater momentum and longer stopping distances, so drivers need a much larger space cushion ahead."
   },
   {
-    "id": "ca_3",
-    "region": "CA",
-    "category": "Right-of-Way",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "When an emergency vehicle with flashing lights and siren approaches from either direction, what must you do?",
-    "options": ["Speed up to clear the intersection", "Stop immediately in your current lane", "Pull as close as safely possible to the right curb and stop", "Move into the left passing lane"],
-    "correctIndex": 2,
-    "explanation": "Pull to the right side of the road (away from intersections) and stop completely until the emergency vehicle passes."
-  },
-  {
-    "id": "ca_4",
-    "region": "CA",
-    "category": "Right-of-Way",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "Before making a left turn at an intersection with a green light, who must you yield to?",
-    "options": ["Only vehicles turning right", "Traffic behind you", "Oncoming traffic and pedestrians in the crosswalk", "No one—green gives full priority"],
-    "correctIndex": 2,
-    "explanation": "When turning left, you must yield to approaching oncoming vehicles and pedestrians crossing with the light."
-  },
-  {
-    "id": "ca_5",
-    "region": "CA",
-    "category": "Right-of-Way",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "When entering a roundabout, which traffic has the right-of-way?",
-    "options": ["Vehicles entering from the right", "Vehicles entering from a main highway", "Traffic already circulating inside the roundabout", "Whichever vehicle is moving faster"],
-    "correctIndex": 2,
-    "explanation": "Yield to vehicles already circulating inside the roundabout and enter safely moving counterclockwise."
-  },
-  {
-    "id": "ca_6",
-    "region": "CA",
-    "category": "Right-of-Way",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What must you do at a pedestrian crossover or school crossing where a crossing guard or pedestrian is present?",
-    "options": ["Weave around pedestrians if they are in another lane", "Stop and wait until the roadway is completely clear of pedestrians/crossing guard", "Sound your horn to cross first", "Slow to 30 km/h without stopping"],
-    "correctIndex": 1,
-    "explanation": "Stop before the crossing and do not proceed until pedestrians and any crossing guard have completely cleared the roadway."
-  },
-  {
-    "id": "ca_7",
-    "region": "CA",
-    "category": "Signs & Signals",
+    "id": "us_truck_02",
+    "region": "US",
+    "vehicle": "Truck",
+    "category": "Right of Way",
     "trapType": "Safety & Procedures",
     "isTrap": true,
-    "question": "What does a flashing green traffic light in Ontario mean?",
-    "options": ["The light is about to turn red immediately", "Pedestrians have exclusive right-of-way", "You may go straight, turn left, or turn right—oncoming traffic faces a red light", "Treat the intersection as a four-way stop"],
-    "correctIndex": 2,
-    "explanation": "A flashing green light in Ontario indicates a protected/advanced green phase allowing straight, left, and right movements while oncoming traffic is stopped."
+    "question": "When a tractor-trailer makes a right turn at a tight intersection, why might it swing wide or take extra space?",
+    "options": [
+      "Rear wheels track inward (off-tracking) and the combination needs clearance to avoid curbs and obstacles",
+      "Trucks are required to turn from the far-left lane",
+      "Front axles lock during right turns",
+      "Right turns require backing up first"
+    ],
+    "correctIndex": 0,
+    "explanation": "Trailer rear wheels follow a tighter path than the tractor's front wheels, and long vehicles need room to clear curbs, signs, and nearby lanes safely."
   },
   {
-    "id": "ca_8",
-    "region": "CA",
-    "category": "Signs & Signals",
+    "id": "us_truck_03",
+    "region": "US",
+    "vehicle": "Truck",
+    "category": "Hazard Perception",
     "trapType": "Safety & Procedures",
     "isTrap": false,
-    "question": "What does a solid yellow line on your side of the centre line mean?",
-    "options": ["Passing is permitted at any time", "Two-way left turn lane", "Passing is unsafe and prohibited", "Highway shoulder edge"],
-    "correctIndex": 2,
-    "explanation": "A solid yellow line on your side means passing is prohibited from your lane."
+    "question": "Before starting down a long, steep mountain grade in a heavy vehicle, what should you do?",
+    "options": [
+      "Select a lower gear before descending and plan safe speeds to prevent brake overheating",
+      "Shift into neutral to save fuel",
+      "Ride the service brakes continuously from the top",
+      "Turn off engine braking systems"
+    ],
+    "correctIndex": 0,
+    "explanation": "Choosing a safe low gear before starting down uses engine braking to control speed and helps prevent brake fade on long descents."
   },
   {
-    "id": "ca_9",
-    "region": "CA",
-    "category": "Signs & Signals",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What does a diamond-shaped sign with a white diamond symbol on a lane indicate?",
-    "options": ["Two-way traffic ahead", "No stopping at any time", "Reserved lane for specific vehicles such as buses, HOVs, or bicycles", "Construction detour route"],
-    "correctIndex": 2,
-    "explanation": "A white diamond marks a reserved lane for high-occupancy vehicles, buses, or bikes as signed."
-  },
-  {
-    "id": "ca_10",
-    "region": "CA",
-    "category": "Signs & Signals",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What must you do at a flashing red traffic signal?",
-    "options": ["Slow down and yield without stopping", "Wait for the light to turn solid green", "Come to a complete stop and proceed only when safe", "Proceed at 30 km/h"],
-    "correctIndex": 2,
-    "explanation": "Treat a flashing red light just like a stop sign: come to a full stop and go only when safe."
-  },
-  {
-    "id": "ca_11",
-    "region": "CA",
-    "category": "Signs & Signals",
-    "trapType": "Numbers & Distances",
-    "isTrap": false,
-    "question": "Unless posted otherwise, what is the maximum speed limit inside a city, town, or village in Ontario?",
-    "options": ["60 km/h", "40 km/h", "50 km/h", "70 km/h"],
-    "correctIndex": 2,
-    "explanation": "The default speed limit in cities, towns, and villages is 50 km/h unless posted otherwise."
-  },
-  {
-    "id": "ca_12",
-    "region": "CA",
-    "category": "Signs & Signals",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What does a yellow traffic light mean when approaching an intersection?",
-    "options": ["Accelerate to clear the intersection before red", "The light is about to turn red—stop if safe to do so", "Yield to vehicles on your left", "Flashing green will follow"],
-    "correctIndex": 1,
-    "explanation": "Yellow warns that the signal is changing to red; stop safely before the line unless too close to stop without risk."
-  },
-  {
-    "id": "ca_13",
-    "region": "CA",
-    "category": "Signs & Signals",
-    "trapType": "Safety & Procedures",
-    "isTrap": false,
-    "question": "What shape is a school zone / school crossing sign?",
-    "options": ["Circular", "Pentagonal (five-sided house/school shape)", "Square", "Triangular pointing down"],
-    "correctIndex": 1,
-    "explanation": "Five-sided pentagonal signs warn of school zones and school crossings ahead."
-  },
-  {
-    "id": "ca_14",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "What is the legal blood alcohol concentration (BAC) limit for a G1 or G2 novice driver in Ontario?",
-    "options": ["0.05%", "0.08%", "Zero (0.00%)", "0.02%"],
-    "correctIndex": 2,
-    "explanation": "G1, G2, and drivers aged 21 and under must maintain a strict zero blood alcohol (0.00%) limit."
-  },
-  {
-    "id": "ca_15",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "At how many demerit points is a G1 or G2 novice driver's licence suspended for 30 days?",
-    "options": ["15 demerit points", "6 demerit points", "9 or more demerit points", "3 demerit points"],
-    "correctIndex": 2,
-    "explanation": "Novice G1/G2 drivers face a 30-day licence suspension at 9 or more demerit points."
-  },
-  {
-    "id": "ca_16",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": true,
-    "question": "Between what hours is a G1 driver prohibited from driving?",
-    "options": ["10:00 p.m. to 6:00 a.m.", "11:00 p.m. to 5:00 a.m.", "Midnight to 5:00 a.m.", "1:00 a.m. to 6:00 a.m."],
-    "correctIndex": 2,
-    "explanation": "G1 drivers cannot drive between midnight and 5:00 a.m. and must be accompanied by a qualified fully licensed driver."
-  },
-  {
-    "id": "ca_17",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": false,
-    "question": "How many demerit points are added to your record for failing to stop for a stopped school bus?",
-    "options": ["3 demerit points", "2 demerit points", "6 demerit points", "4 demerit points"],
-    "correctIndex": 2,
-    "explanation": "Failing to stop for a stopped school bus carries 6 demerit points upon conviction."
-  },
-  {
-    "id": "ca_18",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
-    "trapType": "Numbers & Distances",
-    "isTrap": false,
-    "question": "What minimum following distance should you maintain behind the vehicle ahead under ideal conditions?",
-    "options": ["1 second", "Half a car length", "At least 2 seconds", "5 metres"],
-    "correctIndex": 2,
-    "explanation": "Maintain at least a 2-second following distance in ideal conditions, and increase it in bad weather or heavy traffic."
-  },
-  {
-    "id": "ca_19",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
+    "id": "us_truck_04",
+    "region": "US",
+    "vehicle": "Truck",
+    "category": "Night & Visibility",
     "trapType": "Safety & Procedures",
     "isTrap": true,
-    "question": "When is a G1 driver allowed to drive on high-speed '400-series' highways or expressways with speed limits over 80 km/h in Ontario?",
-    "options": ["Anytime with a passenger over 18", "Only when accompanied by a licensed driving instructor", "Never—G1 drivers are not permitted on 400-series/high-speed highways", "After holding G1 for 30 days"],
-    "correctIndex": 1,
-    "explanation": "G1 drivers are prohibited from driving on 400-series highways and high-speed expressways unless accompanied by a licensed driving instructor."
+    "question": "Where are the largest blind spots ('No-Zones') around a commercial tractor-trailer?",
+    "options": [
+      "Directly behind the trailer, immediately in front of the cab, and along both sides—especially the right side",
+      "Only directly above the cab roof",
+      "There are no blind spots when convex mirrors are installed",
+      "Only on the driver's immediate door handle"
+    ],
+    "correctIndex": 0,
+    "explanation": "Commercial trucks have large blind spots to the rear, front, and flanks (especially alongside the passenger/right side), making mirror checks and space management critical."
+  },
+
+  {
+    "id": "uk_car_01",
+    "region": "UK",
+    "vehicle": "Car",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "At a standard UK roundabout, who normally has priority?",
+    "options": [
+      "Traffic already moving on the roundabout (coming from your right)",
+      "Traffic entering from your left",
+      "Vehicles signaling a right turn at any entry",
+      "Whoever reaches the white give-way line first"
+    ],
+    "correctIndex": 0,
+    "explanation": "In the UK, give way to traffic approaching from your right and already circulating on the roundabout unless signs or road markings indicate otherwise."
   },
   {
-    "id": "ca_20",
-    "region": "CA",
-    "category": "Demerit Points & Safety",
+    "id": "uk_car_02",
+    "region": "UK",
+    "vehicle": "Car",
+    "category": "Speed & Following Distance",
+    "trapType": "Numbers & Distances",
+    "isTrap": true,
+    "question": "Under the UK Highway Code, what is the recommended minimum time gap between your vehicle and the one in front on roads carrying faster-moving traffic in dry conditions?",
+    "options": [
+      "At least a 2-second gap (and double that in wet weather)",
+      "A 1-second gap at all speeds",
+      "Half a second on dual carriageways",
+      "No gap rule applies above 40 mph"
+    ],
+    "correctIndex": 0,
+    "explanation": "The Highway Code advises at least a 2-second gap in dry conditions—and at least double that (4 seconds) when roads are wet, increasing further in ice or snow."
+  },
+  {
+    "id": "uk_car_03",
+    "region": "UK",
+    "vehicle": "Car",
+    "category": "Night & Visibility",
     "trapType": "Safety & Procedures",
     "isTrap": false,
-    "question": "What should you do if your vehicle starts to skid on a slippery road?",
-    "options": ["Brake hard and lock the wheels", "Steer smoothly in the direction you want the front of the car to go and ease off the accelerator/brakes", "Shift into reverse", "Yank the parking brake"],
-    "correctIndex": 1,
-    "explanation": "Avoid sudden braking, ease off the pedals, and steer smoothly toward your intended path until traction returns."
+    "question": "In the UK, when should you use front or rear fog lights?",
+    "options": [
+      "Only when visibility is seriously reduced (generally below 100 metres / 328 feet), and switch them off when it clears",
+      "Whenever it is raining lightly",
+      "Every evening after dusk regardless of weather",
+      "Whenever driving on a motorway"
+    ],
+    "correctIndex": 0,
+    "explanation": "Fog lights should only be used when visibility is seriously reduced and must be turned off as visibility improves so you do not dazzle other drivers."
+  },
+  {
+    "id": "uk_car_04",
+    "region": "UK",
+    "vehicle": "Car",
+    "category": "Hazard Perception",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "You are approaching a pedestrian zebra crossing in the UK and pedestrians are waiting to cross. What is expected?",
+    "options": [
+      "Slow down and be ready to stop to let pedestrians cross",
+      "Accelerate through before anyone steps onto the studs",
+      "Flash your headlights to tell pedestrians to wait",
+      "Only stop if a police officer is present"
+    ],
+    "correctIndex": 0,
+    "explanation": "Watch for pedestrians approaching or waiting at a zebra crossing and slow down in good time so you can stop safely."
+  },
+  {
+    "id": "uk_moto_01",
+    "region": "UK",
+    "vehicle": "Motorcycle",
+    "category": "Hazard Perception",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "When riding a motorcycle in the UK, why is wet manhole covers or white road markings risky when cornering?",
+    "options": [
+      "They offer very little grip and can cause sudden wheel slip",
+      "They magnetize motorcycle tires",
+      "They shorten braking distance by half",
+      "They only affect three-wheeled vehicles"
+    ],
+    "correctIndex": 0,
+    "explanation": "Metal covers and painted markings become slippery—especially when wet—so keep the bike upright when braking and avoid abrupt inputs on them."
+  },
+  {
+    "id": "uk_moto_02",
+    "region": "UK",
+    "vehicle": "Motorcycle",
+    "category": "Skids & Braking",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "When stopping a motorcycle smoothly in normal conditions, how should you use the front and rear brakes?",
+    "options": [
+      "Apply both brakes smoothly together, with the front providing most of the stopping power",
+      "Use only the rear brake at all times",
+      "Grab the front brake abruptly without rear input",
+      "Pump the brakes rapidly on dry tarmac"
+    ],
+    "correctIndex": 0,
+    "explanation": "Using both brakes together smoothly provides balanced, controlled stopping, with the front brake doing the majority of the work as weight transfers forward."
+  },
+  {
+    "id": "uk_moto_03",
+    "region": "UK",
+    "vehicle": "Motorcycle",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "When filtering past slow-moving or stationary traffic on a UK road, what must a motorcyclist remember?",
+    "options": [
+      "Keep speed low, watch for gaps/pedestrians/turning vehicles, and never filter where unsafe or prohibited",
+      "Ride as fast as possible to clear the queue quickly",
+      "Ignore solid white lines or double lines",
+      "Assume drivers ahead have checked their mirrors"
+    ],
+    "correctIndex": 0,
+    "explanation": "Filtering requires low speed differential, constant hazard scanning for opening doors or turning cars, and strict obedience to road markings and safety."
+  },
+  {
+    "id": "uk_moto_04",
+    "region": "UK",
+    "vehicle": "Motorcycle",
+    "category": "Night & Visibility",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "How can a motorcyclist improve daytime visibility to other road users?",
+    "options": [
+      "Use dipped headlights/DRLs, wear high-visibility or contrasting gear, and position carefully in lanes",
+      "Ride only in the blind spots of vans",
+      "Turn off lights in bright daylight",
+      "Follow closely behind large lorries"
+    ],
+    "correctIndex": 0,
+    "explanation": "Proper lighting, visible clothing, and smart lane positioning help other drivers spot a compact motorcycle earlier."
+  },
+  {
+    "id": "uk_truck_01",
+    "region": "UK",
+    "vehicle": "Truck",
+    "category": "Speed & Following Distance",
+    "trapType": "Numbers & Distances",
+    "isTrap": true,
+    "question": "Compared with a car, how does stopping distance change for a heavy goods vehicle (HGV) or lorry?",
+    "options": [
+      "It takes considerably longer to stop because of much greater mass and momentum",
+      "It stops in less distance because truck tires are wider",
+      "Stopping distance is identical at 30 mph",
+      "Only thinking distance changes; braking distance stays the same"
+    ],
+    "correctIndex": 0,
+    "explanation": "Heavier vehicles require much greater braking distance to shed kinetic energy, so extra following distance and early hazard planning are essential."
+  },
+  {
+    "id": "uk_truck_02",
+    "region": "UK",
+    "vehicle": "Truck",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "Why must large lorries be extra careful around cyclists and motorcyclists near junctions and roundabouts?",
+    "options": [
+      "Riders and cyclists can sit in blind spots along the side or front where the driver cannot see them",
+      "Cyclists are required to yield to lorries at all crossings",
+      "Lorries cannot use mirrors on roundabouts",
+      "Cyclists never ride near large vehicles"
+    ],
+    "correctIndex": 0,
+    "explanation": "Blind spots around large vehicles can hide cyclists and motorcyclists; check mirrors thoroughly, signal early, and allow extra clearance."
+  },
+  {
+    "id": "uk_truck_03",
+    "region": "UK",
+    "vehicle": "Truck",
+    "category": "Hazard Perception",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "What is a key risk of driving a high-sided or box-bodied lorry in strong crosswinds?",
+    "options": [
+      "Sudden gusts—especially when emerging from shelter or bridges—can push the vehicle sideways",
+      "Crosswinds increase tire grip on bends",
+      "Wind only affects vehicles traveling under 10 mph",
+      "Crosswinds eliminate stopping distance"
+    ],
+    "correctIndex": 0,
+    "explanation": "High-sided vehicles act like a sail in gusty winds; reduce speed and hold the steering wheel firmly, particularly on exposed roads, bridges, or leaving sheltered areas."
+  },
+  {
+    "id": "uk_truck_04",
+    "region": "UK",
+    "vehicle": "Truck",
+    "category": "Skids & Braking",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "On a long downhill gradient in a heavy vehicle, why is relying solely on continuous foot braking dangerous?",
+    "options": [
+      "Brakes can overheat and lose effectiveness (brake fade)",
+      "It charges the battery too quickly",
+      "It locks the steering column",
+      "It reduces tire wear"
+    ],
+    "correctIndex": 0,
+    "explanation": "Continuous braking builds intense heat and can cause brake fade; use an appropriate lower gear early so the engine helps control descent speed."
+  },
+
+  {
+    "id": "ca_car_01",
+    "region": "CA",
+    "vehicle": "Car",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "At an intersection with a flashing green traffic light (where used in Canada), what does it typically mean for straight-through traffic?",
+    "options": [
+      "You may proceed straight through if the way is clear, and oncoming traffic is held or yielding depending on local rules",
+      "You must stop completely before proceeding",
+      "Pedestrians are forbidden from crossing",
+      "It means the traffic signal is broken and you must treat it as a red light"
+    ],
+    "correctIndex": 0,
+    "explanation": "Where flashing green signals are used (such as in Ontario), straight-through and right-turning vehicles may proceed while oncoming traffic faces a red or held phase—always watch for turning vehicles and pedestrians."
+  },
+  {
+    "id": "ca_car_02",
+    "region": "CA",
+    "vehicle": "Car",
+    "category": "Speed & Following Distance",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "When driving on snow, slush, or icy Canadian roads, how should you adjust your speed and following distance?",
+    "options": [
+      "Slow well below the posted speed limit and leave a much longer following distance",
+      "Maintain the posted limit so you do not get stuck",
+      "Tailgate the car ahead to stay in its tire tracks",
+      "Use cruise control on icy highways"
+    ],
+    "correctIndex": 0,
+    "explanation": "Speed limits apply to ideal conditions; snow and ice dramatically cut traction and increase stopping distances, so reduce speed and increase your following gap."
+  },
+  {
+    "id": "ca_car_03",
+    "region": "CA",
+    "vehicle": "Car",
+    "category": "Rail & School Zones",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "When approaching a school bus with overhead red lights flashing on a road without a median, what must you do?",
+    "options": [
+      "Stop before reaching the bus from either direction until the lights stop flashing and the bus resumes moving",
+      "Pass slowly if you are moving in the opposite direction",
+      "Honk and pass on the left shoulder",
+      "Stop only if you are behind the bus"
+    ],
+    "correctIndex": 0,
+    "explanation": "Drivers approaching from either direction on an undivided road must stop for a school bus with flashing red lights until it is safe and the signal stops."
+  },
+  {
+    "id": "ca_car_04",
+    "region": "CA",
+    "vehicle": "Car",
+    "category": "Night & Visibility",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "When following another vehicle at night or in poor weather, what should you do with your headlights?",
+    "options": [
+      "Use low beams so you do not glare into the driver's mirrors ahead",
+      "Keep high beams on to light up the car ahead",
+      "Turn headlights off in light twilight",
+      "Flash high beams continuously"
+    ],
+    "correctIndex": 0,
+    "explanation": "Use low beams when following another vehicle so bright light does not reflect off their mirrors and temporarily blind the driver ahead."
+  },
+  {
+    "id": "ca_moto_01",
+    "region": "CA",
+    "vehicle": "Motorcycle",
+    "category": "Hazard Perception",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "In spring or early summer in Canada, why should motorcyclists watch closely for sand and gravel near road edges and intersections?",
+    "options": [
+      "Winter grit and gravel collect on pavement and can cause tires to slide easily",
+      "Gravel improves traction during hard braking",
+      "Sand keeps tires cool on hot roads",
+      "Gravel only affects off-road dirt bikes"
+    ],
+    "correctIndex": 0,
+    "explanation": "Loose sand and gravel left over from winter maintenance or washed onto corners reduce traction dramatically—scan ahead and avoid sudden braking or sharp turns over it."
+  },
+  {
+    "id": "ca_moto_02",
+    "region": "CA",
+    "vehicle": "Motorcycle",
+    "category": "Skids & Braking",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "What happens if you apply too much rear brake on a motorcycle and lock the rear wheel?",
+    "options": [
+      "The rear can skid or step out; releasing slightly to regain roll before reapplying helps keep control",
+      "The motorcycle stops in half the distance automatically",
+      "Steering becomes lighter and more accurate",
+      "The front wheel lifts off the ground"
+    ],
+    "correctIndex": 0,
+    "explanation": "A locked rear wheel can cause a skid—ease off enough for the wheel to turn again and apply smooth, controlled braking."
+  },
+  {
+    "id": "ca_moto_03",
+    "region": "CA",
+    "vehicle": "Motorcycle",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "Why should a motorcyclist maintain an escape route ('out') when stopped behind traffic or approaching an intersection?",
+    "options": [
+      "To have space to maneuver away from a vehicle approaching too fast from behind or cutting across your path",
+      "To pass cars on the right shoulder at red lights",
+      "Because motorcycles cannot use standard brakes",
+      "To park diagonally across the lane"
+    ],
+    "correctIndex": 0,
+    "explanation": "Keeping space around your motorcycle and watching mirrors gives you an escape path if a driver behind fails to stop or another vehicle enters your lane."
+  },
+  {
+    "id": "ca_moto_04",
+    "region": "CA",
+    "vehicle": "Motorcycle",
+    "category": "Night & Visibility",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "Why are dawn, dusk, and nighttime especially hazardous for riders on rural or wooded roads?",
+    "options": [
+      "Visibility is lower and wildlife such as deer or moose are more active and harder to spot",
+      "Speed limits disappear at dusk",
+      "Headlights do not work on rural roads",
+      "Road surfaces become completely dry at night"
+    ],
+    "correctIndex": 0,
+    "explanation": "Reduced light at dawn and dusk makes wildlife harder to see and lowers reaction time—scan shoulders/ditches early and adjust speed."
+  },
+  {
+    "id": "ca_truck_01",
+    "region": "CA",
+    "vehicle": "Truck",
+    "category": "Speed & Following Distance",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "Why must commercial truck drivers allow extra stopping space when merging in front of another vehicle?",
+    "options": [
+      "A heavy truck takes longer to slow down and needs a safe buffer before changing lanes ahead of another driver",
+      "Trucks cannot signal before changing lanes",
+      "Air brakes only work after 10 seconds of driving",
+      "Merging vehicles always have right of way over highway traffic"
+    ],
+    "correctIndex": 0,
+    "explanation": "Heavy vehicles require more room to stop and build safe following distance; never cut closely in front of another vehicle."
+  },
+  {
+    "id": "ca_truck_02",
+    "region": "CA",
+    "vehicle": "Truck",
+    "category": "Hazard Perception",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "On winter roads in Canada, what is a critical hazard for heavy trucks and combination vehicles?",
+    "options": [
+      "Reduced traction, longer stopping distances, and potential skidding or trailer swing on slick patches",
+      "Increased tire grip on black ice",
+      "Shorter braking distances than dry asphalt",
+      "Elimination of blind spots"
+    ],
+    "correctIndex": 0,
+    "explanation": "Black ice, packed snow, and slush sharply reduce grip; smooth steering, gentle braking, early speed control, and wider following gaps are essential."
+  },
+  {
+    "id": "ca_truck_03",
+    "region": "CA",
+    "vehicle": "Truck",
+    "category": "Right of Way",
+    "trapType": "Safety & Procedures",
+    "isTrap": false,
+    "question": "When approaching a railway level crossing in a commercial vehicle, what is a key safety rule?",
+    "options": [
+      "Approach with caution, look and listen both ways, obey signals/gates, and never stop on the tracks",
+      "Cross immediately even if lights flash when no train is visible",
+      "Stop on the tracks if traffic ahead is backed up",
+      "Ignore crossing signs if you know the schedule"
+    ],
+    "correctIndex": 0,
+    "explanation": "Trains are fast, heavy, and cannot stop quickly—always obey signals and gates, ensure there is room past the tracks before crossing, and never stop on them."
+  },
+  {
+    "id": "ca_truck_04",
+    "region": "CA",
+    "vehicle": "Truck",
+    "category": "Skids & Braking",
+    "trapType": "Safety & Procedures",
+    "isTrap": true,
+    "question": "Why should a commercial driver do a proper pre-trip inspection of brakes, tires, lights, and coupling/load securement?",
+    "options": [
+      "To catch safety defects early before driving on public roads",
+      "Only to pass a roadside logbook check",
+      "Because parts wear out every 5 minutes",
+      "Pre-trip checks are optional for local deliveries"
+    ],
+    "correctIndex": 0,
+    "explanation": "Pre-trip inspections identify worn brakes, low/damaged tires, out lights, or loose loads/couplings before they cause a breakdown or crash."
   }
 ]
