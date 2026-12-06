@@ -42,7 +42,7 @@ class NotificationService {
     );
 
     await _plugin.initialize(
-      settings: initSettings,
+      initSettings,
       onDidReceiveNotificationResponse: onTap,
     );
 
@@ -65,9 +65,9 @@ class NotificationService {
   Future<void> _configureLocalTimezone() async {
     tz.initializeTimeZones();
     try {
-      final TimezoneInfo currentTimeZone =
+      final String currentTimeZone =
           await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(currentTimeZone.identifier));
+      tz.setLocalLocation(tz.getLocation(currentTimeZone));
     } catch (_) {
       tz.setLocalLocation(tz.UTC);
     }
@@ -153,11 +153,11 @@ class NotificationService {
     );
 
     await _plugin.zonedSchedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledDate: targetTime,
-      notificationDetails: details,
+      id,
+      title,
+      body,
+      targetTime,
+      details,
       androidScheduleMode: mode,
       payload: payload,
     );
@@ -165,7 +165,7 @@ class NotificationService {
 
   Future<void> cancelNotification(int id) async {
     await init();
-    await _plugin.cancel(id: id);
+    await _plugin.cancel(id);
   }
 
   Future<void> cancelAll() async {
