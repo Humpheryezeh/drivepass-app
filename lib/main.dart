@@ -646,8 +646,8 @@ class _MainShellState extends State<MainShell> {
     }
     await NotificationService.instance.scheduleNotification(
       id: kDailyReminderNotificationId,
-      title: 'DrivePass Daily Practice',
-      body: 'Time for a quick theory & road sign drill in your local timezone.',
+      title: 'Time to Practice! 🚗',
+      body: 'Have you practiced today? Open DrivePass to continue.',
       scheduledDateTime: scheduled,
       payload: 'daily_reminder',
     );
