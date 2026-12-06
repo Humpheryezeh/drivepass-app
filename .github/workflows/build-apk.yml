@@ -51,6 +51,16 @@ jobs:
                   with open(manifest, "r", encoding="utf-8") as f:
                       text = f.read()
                   text = re.sub(r'android:label="[^"]*"', 'android:label="DrivePass"', text, count=1)
+                  if "<queries>" not in text and "<application" in text:
+                      queries_block = (
+                          "    <queries>\n"
+                          "        <intent>\n"
+                          "            <action android:name=\"android.intent.action.VIEW\" />\n"
+                          "            <data android:scheme=\"https\" />\n"
+                          "        </intent>\n"
+                          "    </queries>\n"
+                      )
+                      text = text.replace("<application", queries_block + "    <application", 1)
                   with open(manifest, "w", encoding="utf-8") as f:
                       f.write(text)
 
