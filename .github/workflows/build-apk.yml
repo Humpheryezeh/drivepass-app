@@ -22,7 +22,18 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          cache: false
+          cache: true
+
+      - name: Cache Gradle & Pub
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: ${{ runner.os }}-drivepass-${{ hashFiles('pubspec.lock', '**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-drivepass-
 
       - name: Prepare Android Project & App Icon
         run: |
@@ -76,10 +87,21 @@ jobs:
                   stext,
               )
               stext = re.sub(
-                  r'(kotlin\s*["\']2\.3\.\d+["\'])',
+                  r'(kotlin\s*["\']2\.[0-9]+\.[0-9]+["\'])',
                   r'kotlin("android") version "2.1.0"',
                   stext,
               )
+              # Prefer google() and mavenCentral() ahead of gradlePluginPortal() to reduce 429s
+              if sg.endswith(".kts"):
+                  stext = stext.replace(
+                      "gradlePluginPortal()",
+                      "google()\n        mavenCentral()\n        gradlePluginPortal()",
+                  )
+              else:
+                  stext = stext.replace(
+                      "gradlePluginPortal()",
+                      "google()\n        mavenCentral()\n        gradlePluginPortal()",
+                  )
               with open(sg, "w", encoding="utf-8") as f:
                   f.write(stext)
           EOF
@@ -123,10 +145,24 @@ jobs:
           KEY_ALIAS: ${{ secrets.DRIVEPASS_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.DRIVEPASS_KEY_PASSWORD }}
         run: |
+          set -e
           rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
           echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > drivepass-upload.jks
 
-          flutter build appbundle --release --no-pub
+          build_with_retry() {
+            local attempt=1
+            local max_attempts=3
+            until "$@"; do
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                return 1
+              fi
+              echo "Command failed (attempt $attempt/$max_attempts), retrying in 10s..."
+              sleep 10
+              attempt=$((attempt + 1))
+            done
+          }
+
+          build_with_retry flutter build appbundle --release --no-pub
           AAB_SRC=$(find . -name "app-release.aab" | head -n 1)
           if [ -n "$AAB_SRC" ]; then
             jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
@@ -137,7 +173,7 @@ jobs:
             cp "$AAB_SRC" ./app-release.aab
           fi
 
-          flutter build apk --release --no-pub
+          build_with_retry flutter build apk --release --no-pub
           APK_SRC=$(find . -name "app-release.apk" | head -n 1)
           if [ -n "$APK_SRC" ]; then
             OUT_DIR=$(dirname "$APK_SRC")
