@@ -64,12 +64,12 @@ class _DrivePassAppState extends State<DrivePassApp> {
           secondary: emeraldAccent,
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF3F6FA),
+        scaffoldBackgroundColor: const Color(0xFFF1F5F9),
         cardTheme: CardThemeData(
           elevation: 0,
           color: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: Color(0xFFE2E8F0)),
           ),
         ),
@@ -83,12 +83,12 @@ class _DrivePassAppState extends State<DrivePassApp> {
           secondary: emeraldAccent,
           brightness: Brightness.dark,
         ),
-        scaffoldBackgroundColor: const Color(0xFF090E1A),
+        scaffoldBackgroundColor: const Color(0xFF070B14),
         cardTheme: CardThemeData(
           elevation: 0,
           color: const Color(0xFF111827),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: Color(0xFF1E293B)),
           ),
         ),
@@ -338,7 +338,7 @@ class _DrivePassHomeState extends State<DrivePassHome> {
       appBar: AppBar(
         title: const Row(
           children: [
-            Icon(Icons.directions_car_filled_rounded),
+            Icon(Icons.verified_user_rounded),
             SizedBox(width: 8),
             Text('DrivePass', style: TextStyle(fontWeight: FontWeight.w900)),
           ],
@@ -423,59 +423,72 @@ class _DrivePassHomeState extends State<DrivePassHome> {
   Widget _buildMockTab(int accuracy) {
     final pool = _filteredPool;
     final count = min(_mockCount, pool.length);
+    final scheme = Theme.of(context).colorScheme;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         _buildVehicleFilterRow(),
         const SizedBox(height: 14),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${_regionFullName(_region)} • $_vehicle',
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Official Timed Mock Exam',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Pool: ${pool.length} questions • Pass score: ${_passThreshold(_region)}%',
-                ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
-                  children: [10, 20, 30, 50].map((n) {
-                    return ChoiceChip(
-                      label: Text('$n Qs'),
-                      selected: _mockCount == n,
-                      onSelected: (_) => setState(() => _mockCount = n),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _startSession(
-                      title: 'Mock Exam ($count Qs)',
-                      source: pool,
-                      timed: true,
-                      limit: count,
-                    ),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text('Start Timed Exam ($count Questions)'),
-                  ),
-                ),
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: LinearGradient(
+              colors: [
+                scheme.primary.withValues(alpha: 0.22),
+                scheme.secondary.withValues(alpha: 0.14),
               ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+            border: Border.all(color: scheme.primary.withValues(alpha: 0.35)),
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Chip(label: Text(_regionFullName(_region))),
+                  const SizedBox(width: 8),
+                  Chip(label: Text('$_vehicle Mode')),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Official Timed Mock Exam',
+                style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Question Bank: ${pool.length} items • Pass Mark: ${_passThreshold(_region)}%',
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                children: [10, 20, 30, 50].map((n) {
+                  return ChoiceChip(
+                    label: Text('$n Qs'),
+                    selected: _mockCount == n,
+                    onSelected: (_) => setState(() => _mockCount = n),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => _startSession(
+                    title: 'Mock Exam ($count Qs)',
+                    source: pool,
+                    timed: true,
+                    limit: count,
+                  ),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text('Start Timed Exam ($count Questions)'),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -490,6 +503,7 @@ class _DrivePassHomeState extends State<DrivePassHome> {
                       Text('$accuracy%',
                           style: const TextStyle(
                               fontSize: 22, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 2),
                       const Text('Accuracy'),
                     ],
                   ),
@@ -505,6 +519,7 @@ class _DrivePassHomeState extends State<DrivePassHome> {
                       Text('$_totalAnswered',
                           style: const TextStyle(
                               fontSize: 22, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 2),
                       const Text('Answered'),
                     ],
                   ),
@@ -520,6 +535,7 @@ class _DrivePassHomeState extends State<DrivePassHome> {
                       Text('${_streakDays}d',
                           style: const TextStyle(
                               fontSize: 22, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 2),
                       const Text('Streak'),
                     ],
                   ),
@@ -531,10 +547,10 @@ class _DrivePassHomeState extends State<DrivePassHome> {
         const SizedBox(height: 12),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.traffic_rounded),
+            leading: const CircleAvatar(child: Icon(Icons.traffic_rounded)),
             title: const Text('Road & Traffic Signs Guide',
-                style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('Visual shapes & rules for $_region'),
+                style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text('Official shapes & meanings for $_region'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.push(
               context,
@@ -547,10 +563,11 @@ class _DrivePassHomeState extends State<DrivePassHome> {
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.info_outline_rounded),
-            title: const Text('Exam Pass Rules & Tips',
-                style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('US DMV/CDL, UK DVSA & Canada G1 standards'),
+            leading:
+                const CircleAvatar(child: Icon(Icons.menu_book_rounded)),
+            title: const Text('Exam Pass Standards & Strategy',
+                style: TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: const Text('US DMV/CDL, UK DVSA & Canada G1 requirements'),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.push(
               context,
@@ -577,10 +594,10 @@ class _DrivePassHomeState extends State<DrivePassHome> {
         const SizedBox(height: 14),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.bolt_rounded),
+            leading: const CircleAvatar(child: Icon(Icons.bolt_rounded)),
             title: const Text('Quick 10-Question Drill',
                 style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: const Text('Untimed practice with instant explanations'),
+            subtitle: const Text('Untimed warm-up with instant feedback'),
             trailing: const Icon(Icons.play_arrow_rounded),
             onTap: () => _startSession(
               title: 'Quick Practice',
@@ -593,10 +610,11 @@ class _DrivePassHomeState extends State<DrivePassHome> {
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.warning_amber_rounded),
-            title: const Text('Exam Trap Questions',
+            leading: const CircleAvatar(
+                child: Icon(Icons.warning_amber_rounded)),
+            title: const Text('High-Fail Trap Questions',
                 style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text('${traps.length} high-fail tricky scenarios'),
+            subtitle: Text('${traps.length} tricky exam scenarios'),
             trailing: const Icon(Icons.play_arrow_rounded),
             onTap: () => _startSession(
               title: 'Trap Questions',
@@ -642,10 +660,11 @@ class _DrivePassHomeState extends State<DrivePassHome> {
       children: [
         Card(
           child: ListTile(
-            leading: const Icon(Icons.error_outline_rounded),
+            leading:
+                const CircleAvatar(child: Icon(Icons.error_outline_rounded)),
             title: const Text('Missed Questions Bank',
                 style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text('${missedQuestions.length} questions to master'),
+            subtitle: Text('${missedQuestions.length} questions to review'),
             trailing: FilledButton(
               onPressed: missedQuestions.isEmpty
                   ? null
@@ -661,10 +680,10 @@ class _DrivePassHomeState extends State<DrivePassHome> {
         const SizedBox(height: 8),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.bookmark_rounded),
+            leading: const CircleAvatar(child: Icon(Icons.bookmark_rounded)),
             title: const Text('Saved Bookmarks',
                 style: TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text('${bookmarkedQuestions.length} bookmarked items'),
+            subtitle: Text('${bookmarkedQuestions.length} saved items'),
             trailing: FilledButton(
               onPressed: bookmarkedQuestions.isEmpty
                   ? null
@@ -710,7 +729,7 @@ class _DrivePassHomeState extends State<DrivePassHome> {
           child: SwitchListTile(
             title: const Text('Dark Theme',
                 style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('Switch between Dark and Light mode'),
+            subtitle: const Text('Switch between Dark and Light appearance'),
             value: widget.isDarkMode,
             onChanged: widget.onThemeChanged,
           ),
@@ -897,6 +916,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
                   children: [
                     Chip(label: Text('${q.region} • ${q.vehicle}')),
                     Chip(label: Text(q.category)),
+                    if (q.isTrap) const Chip(label: Text('Trap')),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -925,7 +945,7 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       leading: CircleAvatar(
-                        radius: 14,
+                        radius: 15,
                         child: Text(String.fromCharCode(65 + i)),
                       ),
                       title: Text(q.options[i]),
@@ -1003,8 +1023,8 @@ class TrafficSignsScreen extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 10),
             child: ListTile(
               leading: SizedBox(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 child: CustomPaint(painter: RoadSignPainter(s.shape, s.color)),
               ),
               title: Text(s.title,
