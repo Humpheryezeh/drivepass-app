@@ -147,12 +147,16 @@ jobs:
       - name: Get Dependencies
         run: flutter pub get
 
-      - name: Decode Keystore & Build Release AAB
-        run: flutter build appbundle --release
+      - name: Decode Keystore & Build Release AAB & APK
+        run: |
+          flutter build appbundle --release
+          flutter build apk --release
 
       - name: Upload Signed Release Artifacts
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: drivepass-release-aab
-          path: build/app/outputs/bundle/release/*.aab
+          name: drivepass-release-artifacts
+          path: |
+            build/app/outputs/bundle/release/*.aab
+            build/app/outputs/flutter-apk/*.apk
