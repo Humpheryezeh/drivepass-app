@@ -1,13 +1,14 @@
-name: Build DrivePass Release
+name: Build Release AAB
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,6 +22,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.27.4'
           channel: 'stable'
           cache: true
 
@@ -28,182 +30,72 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
             ~/.pub-cache
-          key: ${{ runner.os }}-drivepass-${{ hashFiles('pubspec.lock', '**/*.gradle*', '**/gradle-wrapper.properties') }}
+            ~/.gradle/caches
+          key: ${{ runner.os }}-flutter-gradle-${{ hashFiles('**/pubspec.lock') }}
           restore-keys: |
-            ${{ runner.os }}-drivepass-
+            ${{ runner.os }}-flutter-gradle-
 
       - name: Prepare Android Project & App Icon
         run: |
-          rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
-          rm -rf android
-          flutter create --platforms=android --org=com.drivepass --project-name=app .
-
-          python3 - << 'EOF'
-          import glob
-          import re
-
-          for manifest in glob.glob("**/AndroidManifest.xml", recursive=True):
-              norm = manifest.replace("\\", "/")
-              if norm.endswith("app/src/main/AndroidManifest.xml"):
-                  with open(manifest, "r", encoding="utf-8") as f:
-                      text = f.read()
-                  text = re.sub(r'android:label="[^"]*"', 'android:label="DrivePass"', text, count=1)
-                  if "<queries>" not in text and "<application" in text:
-                      queries_block = (
-                          "    <queries>\n"
-                          "        <intent>\n"
-                          "            <action android:name=\"android.intent.action.VIEW\" />\n"
-                          "            <data android:scheme=\"https\" />\n"
-                          "        </intent>\n"
-                          "    </queries>\n"
-                      )
-                      text = text.replace("<application", queries_block + "    <application", 1)
-                  with open(manifest, "w", encoding="utf-8") as f:
-                      f.write(text)
-
-          for gradle in glob.glob("**/app/build.gradle*", recursive=True):
-              with open(gradle, "r", encoding="utf-8") as f:
-                  gtext = f.read()
-              gtext = re.sub(r'applicationId\s*=\s*["\'][^"\']+["\']', 'applicationId = "com.drivepass.app"', gtext)
-              gtext = re.sub(r'applicationId\s+["\'][^"\']+["\']', 'applicationId "com.drivepass.app"', gtext)
-              gtext = re.sub(r'isMinifyEnabled\s*=\s*true', 'isMinifyEnabled = false', gtext)
-              gtext = re.sub(r'minifyEnabled\s+true', 'minifyEnabled false', gtext)
-              gtext = re.sub(r'isShrinkResources\s*=\s*true', 'isShrinkResources = false', gtext)
-              gtext = re.sub(r'shrinkResources\s+true', 'shrinkResources false', gtext)
-              if gradle.endswith(".kts") and "checkReleaseBuilds" not in gtext and "android {" in gtext:
-                  gtext = gtext.replace(
-                      "android {",
-                      "android {\n    lint {\n        abortOnError = false\n        checkReleaseBuilds = false\n    }",
-                      1,
-                  )
-              elif gradle.endswith(".gradle") and "checkReleaseBuilds" not in gtext and "android {" in gtext:
-                  gtext = gtext.replace(
-                      "android {",
-                      "android {\n    lintOptions {\n        abortOnError false\n        checkReleaseBuilds false\n    }",
-                      1,
-                  )
-              with open(gradle, "w", encoding="utf-8") as f:
-                  f.write(gtext)
-
-          for sg in glob.glob("**/settings.gradle*", recursive=True):
-              with open(sg, "r", encoding="utf-8") as f:
-                  stext = f.read()
-              stext = re.sub(
-                  r'(id\(["\']org\.jetbrains\.kotlin\.android["\']\)\s+version\s+["\'])[^"\']+(["\'])',
-                  r'\g<1>2.1.0\g<2>',
-                  stext,
-              )
-              stext = re.sub(
-                  r'(kotlin\s*["\']2\.[0-9]+\.[0-9]+["\'])',
-                  r'kotlin("android") version "2.1.0"',
-                  stext,
-              )
-              # Prefer google() and mavenCentral() ahead of gradlePluginPortal() to reduce 429s
-              if sg.endswith(".kts"):
-                  stext = stext.replace(
-                      "gradlePluginPortal()",
-                      "google()\n        mavenCentral()\n        gradlePluginPortal()",
-                  )
-              else:
-                  stext = stext.replace(
-                      "gradlePluginPortal()",
-                      "google()\n        mavenCentral()\n        gradlePluginPortal()",
-                  )
-              with open(sg, "w", encoding="utf-8") as f:
-                  f.write(stext)
-          EOF
-
-          if [ -f "assets/icon.png" ]; then
-            python3 -m pip install --quiet pillow || true
-            python3 - << 'EOF' || echo "Icon generation skipped"
-          import glob, os
-          from PIL import Image
-
-          img = Image.open("assets/icon.png").convert("RGBA")
-          w, h = img.size
-          side = min(w, h)
-          left = (w - side) // 2
-          top = (h - side) // 2
-          sq = img.crop((left, top, left + side, top + side))
-
-          sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          for res_dir in glob.glob("**/app/src/main/res", recursive=True):
-              for folder, px in sizes.items():
-                  out_dir = os.path.join(res_dir, folder)
-                  os.makedirs(out_dir, exist_ok=True)
-                  sq.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher.png"))
-                  sq.resize((px, px), Image.Resampling.LANCZOS).save(os.path.join(out_dir, "ic_launcher_round.png"))
-          EOF
+          if [ ! -f "android/app/build.gradle.kts" ]; then
+            flutter create . --org com.example --project-name drive_pass
           fi
+          cat << 'EOF' > android/app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("kotlin-android")
+              id("dev.flutter.flutter-gradle-plugin")
+          }
+
+          android {
+              namespace = "com.example.drive_pass"
+              compileSdk = 37
+              ndkVersion = flutter.ndkVersion
+
+              compileOptions {
+                  isCoreLibraryDesugaringEnabled = true
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = JavaVersion.VERSION_17.toString()
+              }
+
+              defaultConfig {
+                  applicationId = "com.example.drive_pass"
+                  minSdk = flutter.minSdkVersion
+                  targetSdk = 37
+                  versionCode = flutter.versionCode
+                  versionName = flutter.versionName
+              }
+
+              buildTypes {
+                  release {
+                      signingConfig = signingConfigs.getByName("debug")
+                  }
+              }
+          }
+
+          flutter {
+              source = "../.."
+          }
+
+          dependencies {
+              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+          }
+          EOF
 
       - name: Get Dependencies
         run: flutter pub get
 
-      - name: Decode Keystore & Build Release AAB and APK
-        env:
-          KEYSTORE_BASE64: ${{ secrets.DRIVEPASS_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.DRIVEPASS_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.DRIVEPASS_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.DRIVEPASS_KEY_PASSWORD }}
-        run: |
-          set -e
-          rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/temp"
-          echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > drivepass-upload.jks
-
-          build_with_retry() {
-            local attempt=1
-            local max_attempts=3
-            until "$@"; do
-              if [ "$attempt" -ge "$max_attempts" ]; then
-                return 1
-              fi
-              echo "Command failed (attempt $attempt/$max_attempts), retrying in 10s..."
-              sleep 10
-              attempt=$((attempt + 1))
-            done
-          }
-
-          build_with_retry flutter build appbundle --release --no-pub
-          AAB_SRC=$(find . -name "app-release.aab" | head -n 1)
-          if [ -n "$AAB_SRC" ]; then
-            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore drivepass-upload.jks \
-              -storepass "$STORE_PASSWORD" \
-              -keypass "$KEY_PASSWORD" \
-              "$AAB_SRC" "$KEY_ALIAS"
-            cp "$AAB_SRC" ./app-release.aab
-          fi
-
-          build_with_retry flutter build apk --release --no-pub
-          APK_SRC=$(find . -name "app-release.apk" | head -n 1)
-          if [ -n "$APK_SRC" ]; then
-            OUT_DIR=$(dirname "$APK_SRC")
-            BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-            "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_SRC" "$OUT_DIR/app-aligned.apk"
-            "$BUILD_TOOLS/apksigner" sign \
-              --ks drivepass-upload.jks \
-              --ks-key-alias "$KEY_ALIAS" \
-              --ks-pass "pass:$STORE_PASSWORD" \
-              --key-pass "pass:$KEY_PASSWORD" \
-              --out ./app-signed.apk \
-              "$OUT_DIR/app-aligned.apk"
-          fi
-
-          rm -f drivepass-upload.jks
+      - name: Decode Keystore & Build Release AAB
+        run: flutter build appbundle --release
 
       - name: Upload Signed Release Artifacts
         uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: drivepass-release
-          path: |
-            app-release.aab
-            app-signed.apk
+          name: drivepass-release-aab
+          path: build/app/outputs/bundle/release/*.aab
