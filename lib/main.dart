@@ -3,14 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const bool kEnableAds = false;
-const String kAdMobAppId = 'ca-app-pub-6157838636757963~3047764221';
-const String kBannerAdUnitId = 'ca-app-pub-6157838636757963/9557332255';
-const String kInterstitialAdUnitId = 'ca-app-pub-6157838636757963/7861107206';
-const String kRewardedAdUnitId = 'ca-app-pub-6157838636757963/8079377860';
 const String kPrivacyPolicyUrl = 'https://sites.google.com/view/drivepass/';
 
 void main() {
@@ -107,182 +101,6 @@ class _DrivePassAppState extends State<DrivePassApp> {
   }
 }
 
-class AdSafeManager {
-  static bool _initialized = false;
-  static bool _initAttempted = false;
-  static InterstitialAd? _interstitialAd;
-  static RewardedAd? _rewardedAd;
-
-  static Future<bool> ensureInitialized() async {
-    if (!kEnableAds) return false;
-    if (_initialized) return true;
-    if (_initAttempted) return false;
-    _initAttempted = true;
-    try {
-      await MobileAds.instance.initialize();
-      _initialized = true;
-      preloadInterstitial();
-      preloadRewarded();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  static void preloadInterstitial() {
-    if (!kEnableAds || !_initialized) return;
-    try {
-      InterstitialAd.load(
-        adUnitId: kInterstitialAdUnitId,
-        request: const AdRequest(),
-        adLoadCallback: InterstitialAdLoadCallback(
-          onAdLoaded: (ad) => _interstitialAd = ad,
-          onAdFailedToLoad: (_) => _interstitialAd = null,
-        ),
-      );
-    } catch (_) {}
-  }
-
-  static void showInterstitialIfReady() {
-    if (!kEnableAds) return;
-    final ad = _interstitialAd;
-    if (ad == null) {
-      preloadInterstitial();
-      return;
-    }
-    _interstitialAd = null;
-    try {
-      ad.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (a) {
-          a.dispose();
-          preloadInterstitial();
-        },
-        onAdFailedToShowFullScreenContent: (a, _) {
-          a.dispose();
-          preloadInterstitial();
-        },
-      );
-      ad.show();
-    } catch (_) {
-      ad.dispose();
-    }
-  }
-
-  static void preloadRewarded() {
-    if (!kEnableAds || !_initialized) return;
-    try {
-      RewardedAd.load(
-        adUnitId: kRewardedAdUnitId,
-        request: const AdRequest(),
-        rewardedAdLoadCallback: RewardedAdLoadCallback(
-          onAdLoaded: (ad) => _rewardedAd = ad,
-          onAdFailedToLoad: (_) => _rewardedAd = null,
-        ),
-      );
-    } catch (_) {}
-  }
-
-  static void showRewarded({required VoidCallback onReward}) {
-    if (!kEnableAds || !_initialized) {
-      onReward();
-      return;
-    }
-    final ad = _rewardedAd;
-    if (ad == null) {
-      onReward();
-      preloadRewarded();
-      return;
-    }
-    _rewardedAd = null;
-    try {
-      ad.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (a) {
-          a.dispose();
-          preloadRewarded();
-        },
-        onAdFailedToShowFullScreenContent: (a, _) {
-          a.dispose();
-          onReward();
-          preloadRewarded();
-        },
-      );
-      ad.show(onUserEarnedReward: (_, __) => onReward());
-    } catch (_) {
-      ad.dispose();
-      onReward();
-    }
-  }
-}
-
-class SafeBannerSlot extends StatefulWidget {
-  final bool adsEnabled;
-  const SafeBannerSlot({super.key, required this.adsEnabled});
-
-  @override
-  State<SafeBannerSlot> createState() => _SafeBannerSlotState();
-}
-
-class _SafeBannerSlotState extends State<SafeBannerSlot> {
-  BannerAd? _banner;
-  bool _loaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (kEnableAds && widget.adsEnabled) {
-      _loadBanner();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant SafeBannerSlot oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (kEnableAds && !oldWidget.adsEnabled && widget.adsEnabled && _banner == null) {
-      _loadBanner();
-    }
-  }
-
-  void _loadBanner() {
-    try {
-      final banner = BannerAd(
-        adUnitId: kBannerAdUnitId,
-        size: AdSize.banner,
-        request: const AdRequest(),
-        listener: BannerAdListener(
-          onAdLoaded: (ad) {
-            if (mounted) {
-              setState(() {
-                _banner = ad as BannerAd;
-                _loaded = true;
-              });
-            }
-          },
-          onAdFailedToLoad: (ad, _) => ad.dispose(),
-        ),
-      );
-      banner.load();
-    } catch (_) {}
-  }
-
-  @override
-  void dispose() {
-    _banner?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!kEnableAds || !_loaded || _banner == null) return const SizedBox.shrink();
-    return Container(
-      alignment: Alignment.center,
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      width: _banner!.size.width.toDouble(),
-      height: _banner!.size.height.toDouble() + 8,
-      child: AdWidget(ad: _banner!),
-    );
-  }
-}
-
 class DrivePassHome extends StatefulWidget {
   final bool isDarkMode;
   final ValueChanged<bool> onThemeChanged;
@@ -305,7 +123,6 @@ class _DrivePassHomeState extends State<DrivePassHome> {
 
   List<Question> _allQuestions = [];
   bool _loading = true;
-  bool _adsReady = false;
 
   Set<String> _missedIds = {};
   Set<String> _bookmarkedIds = {};
@@ -324,15 +141,6 @@ class _DrivePassHomeState extends State<DrivePassHome> {
   Future<void> _bootstrap() async {
     await _loadProgress();
     await _loadQuestions();
-    if (kEnableAds) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await Future.delayed(const Duration(seconds: 2));
-        final ok = await AdSafeManager.ensureInitialized();
-        if (mounted && ok) {
-          setState(() => _adsReady = true);
-        }
-      });
-    }
   }
 
   Future<void> _loadProgress() async {
@@ -464,9 +272,6 @@ class _DrivePassHomeState extends State<DrivePassHome> {
       _examHistory.insert(0, entry);
     });
     _saveProgress();
-    if (_adsReady) {
-      AdSafeManager.showInterstitialIfReady();
-    }
   }
 
   void _startSession({
@@ -491,7 +296,6 @@ class _DrivePassHomeState extends State<DrivePassHome> {
           timed: timed,
           passThresholdPct: _passThreshold(_region),
           bookmarkedIds: _bookmarkedIds,
-          adsEnabled: _adsReady,
           onToggleBookmark: _toggleBookmark,
           onAnswerRecorded: _recordAnswer,
           onExamCompleted: (score, total, passed) =>
@@ -557,20 +361,13 @@ class _DrivePassHomeState extends State<DrivePassHome> {
           ),
         ],
       ),
-      body: Column(
+      body: IndexedStack(
+        index: _tabIndex,
         children: [
-          Expanded(
-            child: IndexedStack(
-              index: _tabIndex,
-              children: [
-                _buildMockTab(accuracy),
-                _buildPracticeTab(),
-                _buildReviewTab(),
-                _buildSettingsTab(),
-              ],
-            ),
-          ),
-          SafeBannerSlot(adsEnabled: _adsReady),
+          _buildMockTab(accuracy),
+          _buildPracticeTab(),
+          _buildReviewTab(),
+          _buildSettingsTab(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -952,7 +749,6 @@ class QuizSessionScreen extends StatefulWidget {
   final bool timed;
   final int passThresholdPct;
   final Set<String> bookmarkedIds;
-  final bool adsEnabled;
   final ValueChanged<String> onToggleBookmark;
   final void Function(Question q, bool isCorrect) onAnswerRecorded;
   final void Function(int score, int total, bool passed) onExamCompleted;
@@ -964,7 +760,6 @@ class QuizSessionScreen extends StatefulWidget {
     required this.timed,
     required this.passThresholdPct,
     required this.bookmarkedIds,
-    required this.adsEnabled,
     required this.onToggleBookmark,
     required this.onAnswerRecorded,
     required this.onExamCompleted,
@@ -1141,15 +936,9 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
                 if (_selectedOption == null && !_hintRevealed) ...[
                   const SizedBox(height: 6),
                   TextButton.icon(
-                    onPressed: () {
-                      AdSafeManager.showRewarded(
-                        onReward: () {
-                          if (mounted) setState(() => _hintRevealed = true);
-                        },
-                      );
-                    },
+                    onPressed: () => setState(() => _hintRevealed = true),
                     icon: const Icon(Icons.lightbulb_outline_rounded),
-                    label: const Text('Unlock Explanation Hint'),
+                    label: const Text('Show Explanation Hint'),
                   ),
                 ],
                 if (_hintRevealed && _selectedOption == null)
@@ -1190,7 +979,6 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
               ],
             ),
           ),
-          SafeBannerSlot(adsEnabled: widget.adsEnabled),
         ],
       ),
     );
