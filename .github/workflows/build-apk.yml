@@ -1,4 +1,4 @@
-name: Build Release AAB
+name: Build Release AAB & APK
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-flutter-gradle-
 
-      - name: Prepare Android Project & App Icon
+      - name: Prepare Android Project
         run: |
           flutter create --platforms=android --org com.example --project-name drive_pass .
           mkdir -p android/app/src/main/kotlin/com/example/drive_pass
@@ -99,10 +99,19 @@ jobs:
           EOF
 
           cat << 'EOF' > android/app/build.gradle.kts
+          import java.util.Properties
+          import java.io.FileInputStream
+
           plugins {
               id("com.android.application")
               id("kotlin-android")
               id("dev.flutter.flutter-gradle-plugin")
+          }
+
+          val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(FileInputStream(keystorePropertiesFile))
           }
 
           android {
@@ -120,6 +129,18 @@ jobs:
                   jvmTarget = JavaVersion.VERSION_17.toString()
               }
 
+              signingConfigs {
+                  create("release") {
+                      val storeFilePath = keystoreProperties.getProperty("storeFile")
+                      if (!storeFilePath.isNullOrBlank()) {
+                          storeFile = file(storeFilePath)
+                      }
+                      storePassword = keystoreProperties.getProperty("storePassword")
+                      keyAlias = keystoreProperties.getProperty("keyAlias")
+                      keyPassword = keystoreProperties.getProperty("keyPassword")
+                  }
+              }
+
               defaultConfig {
                   applicationId = "com.example.drive_pass"
                   minSdk = flutter.minSdkVersion
@@ -130,7 +151,7 @@ jobs:
 
               buildTypes {
                   release {
-                      signingConfig = signingConfigs.getByName("debug")
+                      signingConfig = signingConfigs.getByName("release")
                   }
               }
           }
@@ -151,9 +172,27 @@ jobs:
         run: dart run flutter_launcher_icons
 
       - name: Decode Keystore & Build Release AAB & APK
+        env:
+          DRIVEPASS_KEYSTORE_BASE64: ${{ secrets.DRIVEPASS_KEYSTORE_BASE64 }}
+          DRIVEPASS_KEY_ALIAS: ${{ secrets.DRIVEPASS_KEY_ALIAS }}
+          DRIVEPASS_KEY_PASSWORD: ${{ secrets.DRIVEPASS_KEY_PASSWORD }}
+          DRIVEPASS_STORE_PASSWORD: ${{ secrets.DRIVEPASS_STORE_PASSWORD }}
         run: |
+          echo "$DRIVEPASS_KEYSTORE_BASE64" | tr -d '\n' | base64 --decode > android/app/drivepass-upload.jks
+          cat << EOF > android/key.properties
+          storePassword=$DRIVEPASS_STORE_PASSWORD
+          keyPassword=$DRIVEPASS_KEY_PASSWORD
+          keyAlias=$DRIVEPASS_KEY_ALIAS
+          storeFile=app/drivepass-upload.jks
+          EOF
+
           flutter build appbundle --release
           flutter build apk --release
+
+      - name: Clean Up Keystore Artifacts
+        if: always()
+        run: |
+          rm -f android/app/drivepass-upload.jks android/key.properties
 
       - name: Upload Signed Release Artifacts
         uses: actions/upload-artifact@v4
