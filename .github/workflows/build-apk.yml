@@ -26,6 +26,11 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Install Android SDK 37
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37"
+
       - name: Prepare Android Project
         run: |
           rm -rf android
@@ -193,8 +198,6 @@ jobs:
               coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
           }
           EOF
-
-          cat android/app/build.gradle.kts
 
       - name: Get Dependencies
         run: flutter pub get
