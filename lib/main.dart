@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'services/notification_service.dart';
 
 const String kDrivePassPrivacyPolicyUrl =
@@ -14,6 +15,7 @@ const int kDailyReminderNotificationId = 1001;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
   await NotificationService.instance.init(
     onTap: (response) {
       debugPrint('Notification tapped. Payload: ${response.payload}');
@@ -596,6 +598,88 @@ const List<RoadSignItem> kRoadSigns = [
         'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
+
+class AdMobHelper {
+  static const String appId = 'ca-app-pub-6157838636757963~5804813137';
+  static const String bannerAdUnitId = 'ca-app-pub-6157838636757963/1516541776';
+  static const String interstitialAdUnitId = 'ca-app-pub-6157838636757963/7162126838';
+  static const String rewardedAdUnitId = 'ca-app-pub-6157838636757963/5700550550';
+
+  static const String testBannerAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
+  static const String testInterstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
+  static const String testRewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+
+  // Set to true while testing on your own device; set to false for live Play Store ads.
+  static const bool useTestAds = true;
+
+  static String get activeBannerId => useTestAds ? testBannerAdUnitId : bannerAdUnitId;
+  static String get activeInterstitialId =>
+      useTestAds ? testInterstitialAdUnitId : interstitialAdUnitId;
+  static String get activeRewardedId =>
+      useTestAds ? testRewardedAdUnitId : rewardedAdUnitId;
+}
+
+class BannerAdSlot extends StatefulWidget {
+  const BannerAdSlot({super.key});
+
+  @override
+  State<BannerAdSlot> createState() => _BannerAdSlotState();
+}
+
+class _BannerAdSlotState extends State<BannerAdSlot> {
+  BannerAd? _bannerAd;
+  bool _isLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAd();
+  }
+
+  void _loadAd() {
+    final ad = BannerAd(
+      adUnitId: AdMobHelper.activeBannerId,
+      request: const AdRequest(),
+      size: AdSize.banner,
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!mounted) {
+            ad.dispose();
+            return;
+          }
+          setState(() {
+            _bannerAd = ad as BannerAd;
+            _isLoaded = true;
+          });
+        },
+        onAdFailedToLoad: (ad, err) {
+          ad.dispose();
+        },
+      ),
+    );
+    ad.load();
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isLoaded || _bannerAd == null) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      alignment: Alignment.center,
+      margin: const EdgeInsets.only(top: 12),
+      width: _bannerAd!.size.width.toDouble(),
+      height: _bannerAd!.size.height.toDouble(),
+      child: AdWidget(ad: _bannerAd!),
+    );
+  }
+}
 
 class MainShell extends StatefulWidget {
   final bool isDark;
