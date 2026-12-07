@@ -38,8 +38,10 @@ jobs:
 
       - name: Prepare Android Project
         run: |
+          rm -rf android
           flutter create --platforms=android --org com.example --project-name drive_pass .
           rm -f android/settings.gradle
+
           cat << 'EOF' > android/settings.gradle.kts
           pluginManagement {
               val flutterSdkPath = run {
