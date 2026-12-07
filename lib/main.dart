@@ -119,6 +119,71 @@ class _DrivePassAppState extends State<DrivePassApp> {
   }
 }
 
+class InterstitialAdManager {
+  InterstitialAd? _interstitialAd;
+  bool _isLoading = false;
+
+  static const String liveInterstitialAdUnitId =
+      'ca-app-pub-6157838636757963/7162126838';
+  static const String testInterstitialAdUnitId =
+      'ca-app-pub-3940256099942544/1033173712';
+
+  // Set to true while testing on device; set to false for live Play Store release.
+  static const bool useTestAds = true;
+
+  String get adUnitId =>
+      useTestAds ? testInterstitialAdUnitId : liveInterstitialAdUnitId;
+
+  void loadAd() {
+    if (_isLoading || _interstitialAd != null) return;
+    _isLoading = true;
+
+    InterstitialAd.load(
+      adUnitId: adUnitId,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _isLoading = false;
+          _interstitialAd = ad;
+        },
+        onAdFailedToLoad: (error) {
+          _isLoading = false;
+          _interstitialAd = null;
+        },
+      ),
+    );
+  }
+
+  Future<void> showIfReady({required VoidCallback onComplete}) async {
+    final ad = _interstitialAd;
+    if (ad == null) {
+      loadAd();
+      onComplete();
+      return;
+    }
+
+    _interstitialAd = null;
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        ad.dispose();
+        loadAd();
+        onComplete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        ad.dispose();
+        loadAd();
+        onComplete();
+      },
+    );
+    await ad.show();
+  }
+
+  void dispose() {
+    _interstitialAd?.dispose();
+    _interstitialAd = null;
+  }
+}
+
 class Question {
   final String id;
   final String region;
@@ -239,7 +304,6 @@ class RoadSignItem {
 }
 
 const List<RoadSignItem> kRoadSigns = [
-  // US Signs
   RoadSignItem(
     id: 'us_s1',
     region: 'US',
@@ -358,8 +422,6 @@ const List<RoadSignItem> kRoadSigns = [
     meaning:
         'Reserved for vehicles meeting minimum occupancy or posted exemptions during active hours.',
   ),
-
-  // UK Signs
   RoadSignItem(
     id: 'uk_s1',
     region: 'UK',
@@ -479,8 +541,6 @@ const List<RoadSignItem> kRoadSigns = [
     meaning:
         'Look and listen carefully before crossing railway tracks; obey lights and signs.',
   ),
-
-  // Canada Signs
   RoadSignItem(
     id: 'ca_s1',
     region: 'CA',
@@ -598,88 +658,6 @@ const List<RoadSignItem> kRoadSigns = [
         'Slow down, look both ways, and be prepared to stop for trains.',
   ),
 ];
-
-class AdMobHelper {
-  static const String appId = 'ca-app-pub-6157838636757963~5804813137';
-  static const String bannerAdUnitId = 'ca-app-pub-6157838636757963/1516541776';
-  static const String interstitialAdUnitId = 'ca-app-pub-6157838636757963/7162126838';
-  static const String rewardedAdUnitId = 'ca-app-pub-6157838636757963/5700550550';
-
-  static const String testBannerAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String testInterstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String testRewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
-
-  // Set to true while testing on your own device; set to false for live Play Store ads.
-  static const bool useTestAds = true;
-
-  static String get activeBannerId => useTestAds ? testBannerAdUnitId : bannerAdUnitId;
-  static String get activeInterstitialId =>
-      useTestAds ? testInterstitialAdUnitId : interstitialAdUnitId;
-  static String get activeRewardedId =>
-      useTestAds ? testRewardedAdUnitId : rewardedAdUnitId;
-}
-
-class BannerAdSlot extends StatefulWidget {
-  const BannerAdSlot({super.key});
-
-  @override
-  State<BannerAdSlot> createState() => _BannerAdSlotState();
-}
-
-class _BannerAdSlotState extends State<BannerAdSlot> {
-  BannerAd? _bannerAd;
-  bool _isLoaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadAd();
-  }
-
-  void _loadAd() {
-    final ad = BannerAd(
-      adUnitId: AdMobHelper.activeBannerId,
-      request: const AdRequest(),
-      size: AdSize.banner,
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          if (!mounted) {
-            ad.dispose();
-            return;
-          }
-          setState(() {
-            _bannerAd = ad as BannerAd;
-            _isLoaded = true;
-          });
-        },
-        onAdFailedToLoad: (ad, err) {
-          ad.dispose();
-        },
-      ),
-    );
-    ad.load();
-  }
-
-  @override
-  void dispose() {
-    _bannerAd?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_isLoaded || _bannerAd == null) {
-      return const SizedBox.shrink();
-    }
-    return Container(
-      alignment: Alignment.center,
-      margin: const EdgeInsets.only(top: 12),
-      width: _bannerAd!.size.width.toDouble(),
-      height: _bannerAd!.size.height.toDouble(),
-      child: AdWidget(ad: _bannerAd!),
-    );
-  }
-}
 
 class MainShell extends StatefulWidget {
   final bool isDark;
@@ -1042,7 +1020,7 @@ class _MainShellState extends State<MainShell> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Pre-release build — share your rating & tester feedback before launch:',
+                    'Share your rating & feedback on DrivePass:',
                     style: TextStyle(fontSize: 13),
                   ),
                   const SizedBox(height: 12),
@@ -1695,45 +1673,45 @@ class _MainShellState extends State<MainShell> {
           itemCount: 4,
           itemBuilder: (context, idx) {
             final tiles = <Widget>[
-            _QuickActionTile(
-              icon: Icons.traffic_rounded,
-              iconColor: Colors.amber,
-              title: 'Traffic Signs',
-              subtitle: 'US, UK & CA signs guide',
-              onTap: _openTrafficSigns,
-            ),
-            _QuickActionTile(
-              icon: Icons.fact_check_rounded,
-              iconColor: Colors.redAccent,
-              title: 'Error Review',
-              subtitle: weakQuestions.isEmpty
-                  ? '0 mistakes—all clear!'
-                  : '${weakQuestions.length} wrong answers to fix',
-              onTap: () => setState(() => _tabIndex = 2),
-            ),
-            _QuickActionTile(
-              icon: Icons.bolt_rounded,
-              iconColor: const Color(0xFF00A86B),
-              title: '24h Daily Blitz',
-              subtitle: blitzDoneToday
-                  ? 'Done today • resets in 24h'
-                  : 'Quick 6-question sprint',
-              onTap: () => _openQuiz(
-                modeTitle: '24h Daily Blitz',
-                pool: poolQuestions,
-                timed: true,
-                maxQuestions: 6,
-                isBlitz: true,
+              _QuickActionTile(
+                icon: Icons.traffic_rounded,
+                iconColor: Colors.amber,
+                title: 'Traffic Signs',
+                subtitle: 'US, UK & CA signs guide',
+                onTap: _openTrafficSigns,
               ),
-            ),
-            _QuickActionTile(
-              icon: Icons.assignment_rounded,
-              iconColor: const Color(0xFF38BDF8),
-              title: 'Exam Info',
-              subtitle: 'Rules, pass mark & steps',
-              onTap: _openExamInfo,
-            ),
-          ];
+              _QuickActionTile(
+                icon: Icons.fact_check_rounded,
+                iconColor: Colors.redAccent,
+                title: 'Error Review',
+                subtitle: weakQuestions.isEmpty
+                    ? '0 mistakes—all clear!'
+                    : '${weakQuestions.length} wrong answers to fix',
+                onTap: () => setState(() => _tabIndex = 2),
+              ),
+              _QuickActionTile(
+                icon: Icons.bolt_rounded,
+                iconColor: const Color(0xFF00A86B),
+                title: '24h Daily Blitz',
+                subtitle: blitzDoneToday
+                    ? 'Done today • resets in 24h'
+                    : 'Quick 6-question sprint',
+                onTap: () => _openQuiz(
+                  modeTitle: '24h Daily Blitz',
+                  pool: poolQuestions,
+                  timed: true,
+                  maxQuestions: 6,
+                  isBlitz: true,
+                ),
+              ),
+              _QuickActionTile(
+                icon: Icons.assignment_rounded,
+                iconColor: const Color(0xFF38BDF8),
+                title: 'Exam Info',
+                subtitle: 'Rules, pass mark & steps',
+                onTap: _openExamInfo,
+              ),
+            ];
             return tiles[idx];
           },
         ),
@@ -2857,11 +2835,13 @@ class _QuizScreenState extends State<QuizScreen> {
   Timer? _timer;
   final List<dynamic> _log = [];
   Set<String> _bookmarkedIds = {};
+  final InterstitialAdManager _interstitialManager = InterstitialAdManager();
 
   @override
   void initState() {
     super.initState();
     _loadBookmarks();
+    _interstitialManager.loadAd();
     if (widget.timed) {
       _secondsLeft = (widget.questions.length * 45).clamp(60, 2700);
       _timer = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -3010,24 +2990,29 @@ class _QuizScreenState extends State<QuizScreen> {
       await prefs.setString('exam_history', json.encode(history));
     }
 
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ResultsScreen(
-          modeTitle: widget.modeTitle,
-          score: _score,
-          total: total,
-          passThresholdPct: widget.passThresholdPct,
-          log: _log,
+    void openResults() {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ResultsScreen(
+            modeTitle: widget.modeTitle,
+            score: _score,
+            total: total,
+            passThresholdPct: widget.passThresholdPct,
+            log: _log,
+          ),
         ),
-      ),
-    );
+      );
+    }
+
+    await _interstitialManager.showIfReady(onComplete: openResults);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _interstitialManager.dispose();
     super.dispose();
   }
 
