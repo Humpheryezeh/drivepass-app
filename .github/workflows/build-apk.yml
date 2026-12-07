@@ -26,21 +26,11 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Cache Gradle & Pub
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.pub-cache
-            ~/.gradle/caches
-          key: ${{ runner.os }}-flutter-gradle-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-flutter-gradle-
-
       - name: Prepare Android Project
         run: |
           rm -rf android
           flutter create --platforms=android --org com.example --project-name drive_pass .
-          rm -f android/settings.gradle
+          rm -f android/settings.gradle android/app/build.gradle
 
           cat << 'EOF' > android/settings.gradle.kts
           pluginManagement {
@@ -97,9 +87,6 @@ jobs:
                   android:label="DrivePass"
                   android:name="${applicationName}"
                   android:icon="@mipmap/ic_launcher">
-                  <meta-data
-                      android:name="com.google.android.gms.ads.APPLICATION_ID"
-                      android:value="ca-app-pub-6157838636757963~5804813137" />
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -206,6 +193,8 @@ jobs:
               coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
           }
           EOF
+
+          cat android/app/build.gradle.kts
 
       - name: Get Dependencies
         run: flutter pub get
