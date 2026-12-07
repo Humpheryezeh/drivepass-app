@@ -65,8 +65,8 @@ class NotificationService {
   Future<void> _configureLocalTimezone() async {
     tz.initializeTimeZones();
     try {
-      final String currentTimeZone =
-          await FlutterTimezone.getLocalTimezone();
+      final dynamic rawTimezone = await FlutterTimezone.getLocalTimezone();
+      final String currentTimeZone = rawTimezone.toString();
       tz.setLocalLocation(tz.getLocation(currentTimeZone));
     } catch (_) {
       tz.setLocalLocation(tz.UTC);
