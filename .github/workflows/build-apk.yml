@@ -26,11 +26,6 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Install Android SDK 37
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37"
-
       - name: Prepare Android Project
         run: |
           rm -rf android
@@ -150,7 +145,7 @@ jobs:
 
           android {
               namespace = "com.example.drive_pass"
-              compileSdk = 37
+              compileSdk = 36
               ndkVersion = flutter.ndkVersion
 
               compileOptions {
@@ -178,7 +173,7 @@ jobs:
               defaultConfig {
                   applicationId = "com.example.drive_pass"
                   minSdk = flutter.minSdkVersion
-                  targetSdk = 37
+                  targetSdk = 36
                   versionCode = flutter.versionCode
                   versionName = flutter.versionName
               }
